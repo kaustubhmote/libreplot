@@ -1,0 +1,8 @@
+#!/usr/bin/bash
+
+function main {
+  echo "Sync started..."
+  cp ../oxt_temp/Libreplot/* ../src/Libreplot/
+}
+
+main
