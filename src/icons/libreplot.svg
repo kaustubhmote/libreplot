@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="16.0px"
+   height="16.0px"
+   viewBox="0 0 16.0 16.0"
+   version="1.1"
+   id="SVGRoot"
+   sodipodi:docname="libreplot.svg"
+   inkscape:version="1.1.1 (3bf5ae0, 2021-09-20)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview983"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:document-units="px"
+     showgrid="false"
+     inkscape:zoom="4"
+     inkscape:cx="68.375"
+     inkscape:cy="65.375"
+     inkscape:window-width="1920"
+     inkscape:window-height="1016"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1">
+    <inkscape:grid
+       type="xygrid"
+       id="grid1046" />
+  </sodipodi:namedview>
+  <defs
+     id="defs978">
+    <inkscape:path-effect
+       effect="bspline"
+       id="path-effect1611"
+       is_visible="true"
+       lpeversion="1"
+       weight="33.333333"
+       steps="2"
+       helper_size="0"
+       apply_no_weight="true"
+       apply_with_weight="true"
+       only_selected="false" />
+    <inkscape:path-effect
+       effect="bspline"
+       id="path-effect1427"
+       is_visible="true"
+       lpeversion="1"
+       weight="33.333333"
+       steps="2"
+       helper_size="0"
+       apply_no_weight="true"
+       apply_with_weight="true"
+       only_selected="false" />
+    <inkscape:path-effect
+       effect="bspline"
+       id="path-effect1273"
+       is_visible="true"
+       lpeversion="1"
+       weight="33.333333"
+       steps="2"
+       helper_size="0"
+       apply_no_weight="true"
+       apply_with_weight="true"
+       only_selected="false" />
+    <inkscape:path-effect
+       effect="bspline"
+       id="path-effect1269"
+       is_visible="true"
+       lpeversion="1"
+       weight="33.333333"
+       steps="2"
+       helper_size="0"
+       apply_no_weight="true"
+       apply_with_weight="true"
+       only_selected="false" />
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:#1fffb4;fill-opacity:0.03;stroke:#1f77b4;stroke-width:1.13385827;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:0.5"
+       id="rect1093"
+       width="14.597244"
+       height="14.597247"
+       x="0.73287386"
+       y="0.73287266"
+       ry="4.9340787" />
+    <path
+       style="fill:none;stroke:#000000;stroke-width:0.24566929;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1;stroke-miterlimit:4;stroke-dasharray:none"
+       d="M 8,2 C 8,2 8,14 8,14"
+       id="path1267"
+       inkscape:path-effect="#path-effect1269"
+       inkscape:original-d="M 8,2 V 14" />
+    <path
+       style="fill:none;stroke:#000000;stroke-width:0.24566929;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1;stroke-miterlimit:4;stroke-dasharray:none"
+       d="M 2,8 C 2,8 14,8 14,8"
+       id="path1271"
+       inkscape:path-effect="#path-effect1273"
+       inkscape:original-d="M 2,8 H 14" />
+    <path
+       style="fill:none;stroke:#ffffff;stroke-width:1px;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1"
+       d="M 2,8 C 2.9998235,6.3336274 3.9998235,4.6669608 5.0002747,4.6674186 6.0007259,4.6678765 7.0007059,6.3345098 8.0007159,8.0011931 9.0007259,9.6678765 10.000706,11.33451 11.000275,11.334052 11.999844,11.333594 12.999824,9.6669608 14,8"
+       id="path1425"
+       inkscape:path-effect="#path-effect1427"
+       inkscape:original-d="M 2,8 C 3.001,6.3343333 4.001,4.6676667 5,3 c 1.00102,1.6677 2.001,3.3343333 3,5 1.00102,1.6677 2.001,3.334333 3,5 1.00102,-1.6657 2.001,-3.3323333 3,-5" />
+    <path
+       style="fill:none;stroke:#f60000;stroke-width:0.60472441;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1;stroke-miterlimit:4;stroke-dasharray:none"
+       d="M 2.0004724,8.0014004 C 3.0002959,6.3350278 4.0002959,4.6683612 5.0007471,4.668819 c 1.0004512,4.579e-4 2.0004312,1.6670912 3.0004412,3.3337745 1.0000099,1.6666834 1.9999897,3.3333165 2.9995587,3.3328585 0.999569,-4.58e-4 1.999548,-1.6670908 2.999725,-3.3340516"
+       id="path1425-8"
+       inkscape:path-effect="#path-effect1611"
+       inkscape:original-d="m 2.0004724,8.0014004 c 1.001,-1.6656667 2.001,-3.3323333 3,-5 1.00102,1.6677 2.001,3.3343333 3,5 1.00102,1.6677 2.0009996,3.3343326 2.9999996,4.9999996 1.00102,-1.6657 2.001,-3.3323329 3,-4.9999996" />
+  </g>
+</svg>

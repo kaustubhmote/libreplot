@@ -1,0 +1,6 @@
+Libreplot (Libreoffice Extension)
+Copyright (c) Kaustubh R. Mote 2022-2023
+
+Libreplot allows python (matplotlib) based generation and subsequent editing of images and animations from within Libreoffice Impress.
+
+

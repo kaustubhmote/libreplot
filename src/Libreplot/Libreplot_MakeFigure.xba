@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE script:module PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "module.dtd">
+<script:module xmlns:script="http://openoffice.org/2000/script" script:name="Libreplot_MakeFigure" script:language="StarBasic" script:moduleType="normal">REM  *****  BASIC  *****
+
+Dim savefig_signature as String
+Dim cURL_norm as String
+Dim fURL_norm as String
+Dim eURL_norm as String
+Dim SitePackagesPaths as String
+
+
+Function FourSpacedCode(ByVal Code As String) as String
+    &apos;Converts a python code into an indented code
+    &apos;which can be put inside a function 
+
+    SplitCode = Split(Code, chr(10))
+    Length = UBound(SplitCode) - LBound(SplitCode)
+    
+    SpacedCode = chr(10)
+    For iCount = 0 To Length
+    	SpacedCode = SpacedCode &amp; &quot;    &quot; &amp; SplitCode(iCount) &amp; chr(10)
+    Next iCount	
+    
+	FourSpacedCode = SpacedCode
+	
+End Function
+
+
+
+Function ReadErrorStatus() As String
+	&apos;Read the error log file and return lines
+    
+    Dim Message As String 
+	Dim FileHandle As Integer, OneLine As String
+	FileHandle = FreeFile
+	Open eURL_norm For Input As #FileHandle
+
+    Message = &quot;&quot;
+	Do While Not Eof(FileHandle)
+		Line Input #FileHandle, OneLine
+		Message = Message &amp; chr(10) &amp; OneLine
+		Loop
+	Close #FileHandle
+	
+	ReadErrorStatus = Message
+
+End Function
+
+
+Function GetSitePackagesPaths(ByVal sPyExecPath as String) as Variant
+   
+
+    Dim fileNumber as Integer
+    Dim firstLine As String
+    ReDim EditablePaths() as Variant
+    Dim i As Integer
+    
+    &apos;build paths for the site-packages and dyn-lib directories
+	GlobalScope.BasicLibraries.LoadLibrary(&quot;ScriptForge&quot;)
+	Dim fso As Object
+	Set fso = CreateScriptService(&quot;FileSystem&quot;)
+	PyPath = ConvertToURL(sPyExecPath) 
+	PyRoot = fso.GetParentFolderName(FSO.GetParentFolderName(PyPath))
+	PyName = fso.BuildPath(PyRoot, &quot;bin&quot;)
+	PyLibDir = fso.BuildPath(PyRoot, &quot;lib&quot;)
+	PyLibPyDir = fso.SubFolders(PyLibDir, &quot;python3.*&quot;)(0)
+    LibDynload = fso.BuildPath(PyLibPyDir, &quot;lib-dynload&quot;)
+    SitePack = fso.BuildPath(PyLibPyDir, &quot;site-packages&quot;)
+    EditablePathFiles = fso.Files(SitePack, &quot;*egg-link&quot;)
+    
+    &apos; add paths from the editable (.egg-link) packages
+    ReDim AllPaths(Ubound(EditablePathFiles)+3) as Variant
+	AllPaths(0) = Right(PyLibPyDir, Len(PyLibPyDir)-7)
+ 	AllPaths(1) = Right(LibDynload, Len(LibDynload)-7)
+ 	AllPaths(2) = Right(SitePack, Len(SitePack)-7)
+    For i = LBound(EditablePathFiles) To UBound(EditablePathFiles)
+    	fileNumber = FreeFile 	
+    	Open EditablePathFiles(i) For Input as #fileNumber
+    	Line Input #fileNumber, firstLine
+    AllPaths(i+3) = firstLine
+    Next i
+ 
+	GetSitePackagesPaths = AllPaths
+
+End Function
+
+
+
+
+Function SaveFigSignature() As String
+	&apos; Generate the signature for saving the figure as a png/gif image&apos;
+	
+	If FileType.Text = &quot;png&quot; Then
+		savefig = FigObjVar.Text &amp; &quot;.savefig(&apos;&quot; &amp; fURL_norm &amp; &quot;&apos;&quot; &amp;_
+                        &quot;, dpi=&quot; &amp; Dpi.Text &amp;_
+                        &quot;, transparent=&quot; &amp; Transparency.State &amp;_
+                        &quot;, &quot; &amp; SaveFigKwargs.Text &amp; &quot;)&quot;
+	End If
+     
+    If FileType.Text = &quot;gif&quot; Then
+		savefig = &quot;ani.save(&apos;&quot; &amp; fURL_norm &amp; &quot;&apos;, &quot; &amp; SaveFigKwargs.Text &amp; &quot;)&quot;
+    End If
+                               
+    SaveFigSignature = savefig
+   
+End Function
+
+
+
+
+Function GenPythonCode(ByVal Code As String) As String
+
+	Dim NewCode as String
+	Dim SpacedCode as String
+	Dim MainFunction as String
+	Dim Header as String
+	Dim IfDef as String
+	Dim SitePackagesPath as String
+	
+	DemarkationStart =  &quot;# DO NOT CHANGE THE CODE ABOVE THIS LINE #&quot; &amp; chr(10) &amp;_
+	                    &quot;#----USER DEFINED CODE STARTS HERE----#&quot; &amp; chr(10)
+    DemarkationEnd = &quot;#-----USER DEFINED CODE ENDS HERE-----#&quot; &amp; chr(10) &amp;_
+                     &quot;# DO NOT CHANGE THE CODE BELOW THIS LINE #&quot; &amp; chr(10)      
+		
+	NewCode = DemarkationStart &amp; chr(10) &amp; Code &amp; chr(10) &amp; chr(10) &amp; chr(10) &amp; DemarkationEnd &amp; chr(10) &apos;&amp; SaveFigsignature
+	SpacedCode = FourSpacedCode(NewCode)	
+	
+	Header = &quot;# -*- coding: utf-8 -*-&quot; &amp; chr(10) &amp; chr(10)
+	
+	SitePackagesPaths    = &quot;    import sys&quot; &amp; chr(10) &amp;_
+	                       &quot;    sys.path = sys.path[:1]&quot; &amp; chr(10)
+    AllPaths = GetSitePackagesPaths(PyExec.Text)
+    For Each Path in AllPaths
+    	SitePackagesPaths = SitePackagesPaths &amp; &quot;    sys.path.append(&apos;&quot; &amp; Path &amp; &quot;&apos;)&quot; &amp; chr(10)
+    Next Path
+    
+    SitePackagesPaths = SitePackagesPaths &amp; &quot;    libreplot_tmp_path = &apos;&quot; &amp;  Right(g_TmpPath, Len(g_TmpPath)-7) &amp; &quot;&apos;&quot; &amp; chr(10)
+	                       
+	&apos;Combine all code fragments                       
+	MainFunction = &quot;def main():&quot; &amp; chr(10) &amp; SitePackagesPaths &amp; SpacedCode &amp; chr(10) &amp; chr(10)
+	
+	IfDef = &quot;def run_and_log():&quot; &amp; chr(10) &amp;_
+	         &quot;    try:&quot; &amp; chr(10) &amp;_
+	         &quot;        main()&quot; &amp; chr(10) &amp;_
+	         &quot;        print(&apos;SUCCESS&apos;, file=open(&apos;&quot; &amp; eURL_norm &amp; &quot;&apos;, &apos;w&apos;))&quot; &amp; chr(10) &amp;_
+	         &quot;    except Exception as e:&quot; &amp; chr(10) &amp;_
+	         &quot;        import sys&quot; &amp; chr(10) &amp;_
+	         &quot;        e = f&apos;&apos;&apos;{str(type(e))}: {str(e)}&quot; &amp; chr(10) &amp;_
+	         &quot;Executable: {sys.executable} )&quot; &amp; chr(10) &amp;_
+	         &quot;Path: {sys.path}&apos;&apos;&apos;&quot; &amp; chr(10) &amp; chr(10) &amp;_ 
+	         &quot;        print(e, file=open(&apos;&quot; &amp; eURL_norm &amp; &quot;&apos;, &apos;w&apos;))&quot; &amp; chr(10) &amp; chr(10) &amp;_
+	         &quot;run_and_log()&quot;
+	
+	GenPythonCode = Header &amp; MainFunction &amp; Ifdef
+	
+
+End Function
+
+
+Sub MakeFiles()
+	&apos;This function makes a complete python file and 
+	&apos;writes it out to a temperory file in the tmp folder
+	
+	Dim oFileAccess as Variant, oTextStream as Variant
+	oFileAccess = createUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
+	oTextStream  = createUnoService(&quot;com.sun.star.io.TextOutputStream&quot;)
+
+	ReadDialog()
+	DefaultSysConfig()
+
+	
+    filename = OutFilename.Text &amp; &quot;.&quot; &amp; FileType.Text
+	cURL = ConvertToURL( g_TmpPath &amp; &quot;libreplot_tempfile.py&quot; )
+	fURL = ConvertToURL( g_TmpPath &amp; filename )
+	eURL = ConvertToUrl( g_TmpPath &amp; &quot;libreplot_error.log&quot; )
+	
+	cURL_norm = Right(cURL, Len(cURL)-7)
+	fURL_norm = Right(fURL, Len(fURL)-7)
+	eURL_norm = Right(eURL, Len(eURL)-7)
+			
+	python_code = GenPythonCode(PyCode.Text)
+	                  
+                    
+    &apos;make python file
+	If oFileAccess.exists( cURL ) Then oFileAccess.kill( cURL )
+    oTextStream.setOutputStream( oFileAccess.openFileWrite( cURL ) )
+    oTextStream.writeString( python_code )
+    oTextStream.closeOutput()
+    
+    &apos;LPDialog.endExecute()    
+
+
+End Sub
+
+
+
+Sub ExecPython()
+    &apos;Execute Python Function 
+    
+	Dim status as String
+	Dim ErrorMsg  as String
+	Dim pycmd as String
+	
+    MakeFiles()
+
+    &apos;Run the python script to generate the figure
+	Shell(PyExec.Text, 2, cURL_norm, TRUE)
+		
+	status = ReadErrorStatus()
+	
+	If status = chr(10) &amp; &quot;SUCCESS&quot; Then
+		GetImage()
+		LPDialog.endExecute()
+		
+	Else
+	
+	   	LPDialog.endExecute()
+		ErrorMsg = &quot;The python code for generating the figure failed to execute properly&quot; &amp; chr(10) &amp;_
+	      		   &quot;The following error message was generated:&quot; &amp; chr(10) &amp; chr(10) &amp;_
+	               status
+	               
+	    If Editing Then
+	    		SetAttributes( oGraphic, PyCode, FileType, Dpi, Transparency, FigobjVar, OutFilename, SaveFigKwargs, PyExec )
+	    End If
+	            
+		MsgBox(ErrorMsg)
+		
+	End If
+	
+End Sub
+
+
+
+Sub GetImage()
+    &apos;Get the Image and Paste into the Slide	
+
+	Dim oDoc as Variant, oDocCtrl as Variant, oDispatcher as Variant, oGraphic as Variant, oShapeSize as Variant
+		
+	oDoc = ThisComponent
+	oDocCtrl = oDoc.getCurrentController()
+	oDispatcher = createUnoService(&quot;com.sun.star.frame.DispatchHelper&quot;)
+
+	&apos;ret = ImportGraphicIntoClipboard(ConvertToURL( fURL_norm ), FileType.Text, Dpi.Text, TRUE)
+	
+	&apos; If editing mode is ON, first delete the current image
+	If Editing Then
+		oDispatcher.executeDispatch( oDocCtrl.Frame, &quot;.uno:Delete&quot;, &quot;&quot;, 0, Array())		
+	End If
+	
+	&apos; paste the image
+	&apos;oDispatcher.executeDispatch( oDocCtrl.Frame, &quot;.uno:Paste&quot;, &quot;&quot;, 0, Array())
+	ImportGraphic(fURL_norm)
+	
+	&apos; Select (the just pasted) image
+	oGraphic = oDocCtrl.getSelection().getByIndex(0)
+
+	&apos; Set the graphic object name
+	&apos;oGraphic.Name = &quot;PyImage&quot;
+	
+		
+	&apos; Set the position of the image
+	Dim oPosition as Variant
+	oPosition = createUnoStruct( &quot;com.sun.star.awt.Point&quot; ) 
+	oPosition.X = GrXPos.Text
+	oPosition.Y = GrYPos.Text
+	oGraphic.setPosition(oPosition)
+
+
+	&apos; Set image attributes for further editing
+	SetAttributes( oGraphic, PyCode, FileType, Dpi, Transparency, FigobjVar, OutFilename, SaveFigKwargs, PyExec )
+
+	&apos; The lines below allow undoing
+	oDispatcher.executeDispatch( oDocCtrl.Frame, &quot;.uno:Cut&quot;, &quot;&quot;, 0, Array())
+	oDispatcher.executeDispatch( oDocCtrl.Frame, &quot;.uno:Paste&quot;, &quot;&quot;, 0, Array())
+	
+
+	&apos; kill file access
+	Dim oFileAccess as Variant
+	oFileAccess = createUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
+	If oFileAccess.exists( fURL ) Then oFileAccess.kill( fURL )
+	If oFileAccess.exists( cURL ) Then oFileAccess.kill( cURL )
+	If oFileAccess.exists( eURL ) Then oFileAccess.kill( eURL )
+
+End Sub
+
+
+
+Function OpenExternalEditor()
+	&apos;Opens the code in a external editor
+    MakeFiles()
+    Shell(&quot;code&quot;, 0, cURL_norm, TRUE)
+
+End Function
+
+Function UpdateFromExternalEditor()
+	&apos;Populates the Libreplot dialog with code from the external python file
+    DefaultSysConfig()
+	cURL = ConvertToURL( g_TmpPath &amp; &quot;libreplot_tempfile.py&quot; )
+	cURL_norm = Right(cURL, Len(cURL)-7)
+	
+	Dim ReadLines as Boolean
+	Readlines = False	   
+		   
+    Dim Code As String 
+	Dim FileHandle As Integer, OneLine As String
+	FileHandle = FreeFile
+	Open cURL_norm For Input As #FileHandle
+
+    Code = &quot;&quot;
+	Do While Not Eof(FileHandle)
+		Line Input #FileHandle, OneLine
+		
+			If OneLine = &quot;    #----USER DEFINED CODE STARTS HERE----#&quot; Then
+				ReadLines = True
+			End If
+			
+			If OneLine = &quot;    #-----USER DEFINED CODE ENDS HERE-----#&quot; Then
+				ReadLines = False
+			Endif
+        
+            If Readlines = True Then
+                If OneLine &lt;&gt; &quot;    #----USER DEFINED CODE STARTS HERE----#&quot; Then
+					If Code = &quot;&quot; Then
+			    		Code = Right(Oneline, Len(OneLine)-4)
+					Else
+					    If Len(OneLine) &lt;= 4 Then
+					    	Code = Code &amp; chr(10) &amp; OneLine
+					    Else
+			    			Code = Code &amp; chr(10) &amp; Right(Oneline, Len(OneLine)-4)
+			    		Endif
+				    End If
+			    End If
+			End If
+
+		Loop	
+	Close #FileHandle
+	
+	LPDialog.GetControl(&quot;pycode&quot;).setText(Code)
+	
+End Function
+
+</script:module>

@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE script:module PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "module.dtd">
+<script:module xmlns:script="http://openoffice.org/2000/script" script:name="Libreplot_Tools" script:language="StarBasic" script:moduleType="normal">Dim g_TmpPath as String
+Dim g_UserPath as String
+Dim g_ConfigPath as String
+Dim g_HistoryPath as String
+Dim g_MatplotlibrcPath as String
+Dim g_ImagePreamblePath as String
+Dim g_AnimationPreamblePath as String
+Dim g_CustomPreamblePath as String
+Dim g_PythonSysPath as String
+Dim g_DefaultsPath as String
+
+
+Sub CreatePath(fpath as String, ftype as String) as String
+	
+	oFileAccess = createUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
+    
+    If ftype = &quot;folder&quot; Then
+    	If Not oFileAccess.exists(fpath) Then MkDir(fpath)
+    End If
+    
+    If ftype = &quot;file&quot; Then
+	    If Not oFileAccess.Exists(fPath) Then
+        	oStream = oFileAccess.OpenFileWrite(fPath)
+        	oStream.CloseOutput()
+    	End If
+    End If
+    
+    CreatePath = fpath    
+End Sub
+
+
+Sub DefaultSysConfig()
+	&apos; Service to access the user&apos;s paths information
+    Dim aService as Variant, oFileAccess as Variant	
+	aService = CreateUnoService(&quot;com.sun.star.util.PathSubstitution&quot;)
+	oFileAccess = createUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
+	
+	&apos; User path and temp path
+ 	g_UserPath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/&quot;, &quot;folder&quot;)
+	g_TmpPath  = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/tmp/&quot;, &quot;folder&quot;)
+	g_ConfigPath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/&quot;, &quot;folder&quot;)
+	g_HistoryPath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/history.txt&quot;, &quot;file&quot;)
+	g_MatplotlibrcPath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/matplotlibrc&quot;, &quot;file&quot;)
+	g_ImagePreamblePath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/image_preamble.txt&quot;, &quot;file&quot;)
+	g_AnimationPreamblePath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/animation_preamble.txt&quot;, &quot;file&quot;)
+	g_CustomPreamblePath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/custom_preamble.txt&quot;, &quot;file&quot;)
+	g_PythonSysPath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/pythonsyspath.txt&quot;, &quot;file&quot;)
+	g_DefaultsPath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/defaults.txt&quot;, &quot;file&quot;)
+	
+End Sub
+
+
+Function ImportGraphic(filepath as String) as Boolean
+	dim document as object
+	dim dispatcher as object
+	document = ThisComponent.CurrentController.Frame
+	dispatcher = createUnoService(&quot;com.sun.star.frame.DispatchHelper&quot;)
+	dim args(1) as new com.sun.star.beans.PropertyValue
+	args(0).Name = &quot;FileName&quot;
+	args(0).Value = ConvertToURL(filepath)	
+    dispatcher.executeDispatch(document, &quot;.uno:InsertGraphic&quot;, &quot;&quot;, 0, args())
+End Function
+
+
+Function ImportGraphicIntoClipboard(cURL as String, sEqFormat as String, sEqDPI as String, sEqTransp as String) as Boolean
+	&apos;This function is lifted from the function in TexMaths that does the same thing
+
+	&apos; Initialize return code to success
+	ImportGraphicIntoClipboard = TRUE
+
+	&apos; Import the graphic from URL into a new draw document
+	Dim arg1(0) as New com.sun.star.beans.PropertyValue
+
+	Dim oDrawDoc as Variant, oDrawDocCtrl as Variant
+	arg1(0).Name = &quot;Hidden&quot;
+	arg1(0).Value = TRUE
+
+	oDrawDoc = StarDesktop.loadComponentFromURL( cURL, &quot;_blank&quot;, 0, arg1() )
+	oDrawDocCtrl = oDrawDoc.getCurrentController()
+	
+	&apos; Get the draw page
+	Dim oDrawPage as Variant, oImportShape as Variant
+	oDrawPage = oDrawDoc.DrawPages(0)
+	
+	&apos; Get the shape
+    oImportShape = oDrawPage(0) 
+
+	Dim oImageSize as Variant
+	Dim oShapeSize as Variant
+	oShapeSize = createUnoStruct(&quot;com.sun.star.awt.Size&quot;)
+
+	&apos; If PNG format, scale the image obtained from the dvipng external program
+	If sEqFormat = &quot;png&quot; Or sEqFormat = &quot;gif&quot; Then
+	
+		If Editing = TRUE AND ResetSize = False Then 
+			oShapeSize.Width = grWidth
+			oShapeSize.Height = grHeight
+			oImportShape.setSize(oShapeSize)
+		
+		Else
+		
+			&apos; Get actual image size, in pixels
+			oImageSize = oImportShape.Graphic.SizePixel()
+		
+			&apos; Set image size
+			oShapeSize.Width = (oImageSize.Width * 35) * (72 / Val(sEqDPI))
+			oShapeSize.Height = (oImageSize.Height * 35) * (72 / Val(sEqDPI))
+			oImportShape.setSize(oShapeSize)
+		
+		End If
+	End If	
+	
+	&apos; Copy the image to clipboard and close the draw document
+	oDrawDocCtrl.select(oImportShape)
+
+	Dim oDispatcher as Variant
+	Dim Array()
+	oDispatcher = createUnoService( &quot;com.sun.star.frame.DispatchHelper&quot; )
+
+	oDispatcher.executeDispatch( oDrawDocCtrl.Frame, &quot;.uno:Copy&quot;, &quot;&quot;, 0, Array() )
+	oDrawDoc.close(True)
+	oDrawDoc.dispose()
+	
+End Function
+
+
+Sub SetAttributes( oShape as Variant )
+	&apos; PyCode, FileType, Dpi, Transparency, FigobjVar, OutFilename, SaveFigKwargs, PyExec
+	&apos; Items in te description are separated using &apos;§&apos;. Hopefully noone needs to use that in their figures
+	
+	oShape.Title = &quot;PyImage&quot;
+	oShape.Description =  PyCode.Text &amp; &quot;§&quot; &amp;_
+						  FileType.Text &amp; &quot;§&quot; &amp;_
+						  Dpi.Text &amp; &quot;§&quot; &amp;_
+						  Transparency.State &amp; &quot;§&quot; &amp;_
+						  FigobjVar.Text &amp; &quot;§&quot; &amp;_
+						  OutFilename.Text &amp; &quot;§&quot; &amp;_
+	                      SaveFigKwargs.Text &amp; &quot;§&quot; &amp;_
+	                      PyExec.Text 
+	                     
+	
+End Sub
+</script:module>

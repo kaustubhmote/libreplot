@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE script:module PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "module.dtd">
+<script:module xmlns:script="http://openoffice.org/2000/script" script:name="Libreplot_DialogHandler" script:language="StarBasic" script:moduleType="normal">REM  *****  BASIC  *****
+
+&apos; Global Variables
+Dim LPDialog as Object
+Dim PyCode as Object
+Dim FileType as Object
+Dim Dpi as Object
+Dim Transparency as Object
+Dim FigObjVar as Object
+Dim OutFilename as Object
+Dim SaveFigKwargs as Object
+Dim PyExec as Object
+Dim oGraphic as Variant
+Dim GrXPos as Object
+Dim GrYPos as Object
+Dim oGraphicPosition as Variant
+Dim Editing as Boolean
+Dim ResetSize as Boolean
+Dim grHeight as Variant
+Dim grWidth as Variant
+Dim ResetSize as Variant
+
+
+
+Sub StartDialog()
+	&apos; Controls the start of the dialog box
+
+	Dim p as Object
+	Dim s as Object
+	Dim SelType as String
+	Dim oDoc as Variant, oDocCtrl as Variant
+	Dim message as String
+	
+    DefaultSysConfig()
+	If ValidateConfig(g_ConfigPath) = False Then
+		MsgBox &quot;Configuration must be set up correctly.&quot;
+		StartConfigHandler()
+	End If
+	
+	
+	&apos;editing is set to false by default. Is changed if 
+	&apos;image from Libreplot is detected as the selected
+	&apos;component
+	Editing = False
+	
+	oDoc = ThisComponent
+	oDocCtrl = oDoc.getCurrentController()	
+	SelType = CheckSelectionType( oDocCtrl )
+
+    BasicLibraries.LoadLibrary(&quot;Tools&quot;)
+    LPDialog = LoadDialog(&quot;Libreplot&quot;, &quot;Libreplot_GUI&quot;)
+    
+	If SelType = &quot;PyImage&quot; Then
+		&apos;You must be editing a previously generated image.
+		Editing = True
+		p = Split( oGraphic.Description, &quot;§&quot; )	
+		oGraphicPosition = Split( GetPosition(oGraphic), &quot; &quot; )
+
+        ResetSize = LPDialog.GetControl(&quot;reset_size&quot;).State
+		s = Split( GetSize(oGraphic) )
+		grHeight = s(0) 
+		grWidth = s(1)
+				
+		LPDialog = PopulateDialog( LPDialog, p(0), p(1), p(2), p(3), p(4), p(5), p(6), p(7), oGraphicPosition(0), oGraphicPosition(1) )		
+	End If
+
+    LPDialog.Execute()
+    
+End Sub
+
+
+Function GetPosition( oGraphic )
+	&apos; Gets the current position of the graphic
+	On Error Goto ErrorHandler
+	
+	Dim Xpos as String
+	Dim Ypos as String
+
+	If oGraphic.Title = &quot;PyImage&quot; Then
+		Xpos = oGraphic.Position.X
+		Ypos = oGraphic.Position.Y
+		
+		GetPosition = Xpos + &quot; &quot; + Ypos
+		Exit Function
+		
+	Else
+		GetPosition = &quot;7000 4000&quot;
+		Exit Function
+		
+	Errorhandler:
+		msgbox &quot;Could not find the current position. Setting to approx. center&quot;
+		GetPosition = &quot;7000 4000&quot;
+		Exit Function
+		
+	EndIf
+		
+End Function
+
+
+Function GetSize( oGraphic )
+
+	Dim height as string
+	Dim width as string
+	
+	If oGraphic.Title = &quot;PyImage&quot; Then
+		height = oGraphic.Size.Height
+		width = oGraphic.Size.Width
+		GetSize = height + &quot; &quot; + width
+		Exit Function	
+
+	
+	Else
+		GetSize = &quot;0 0&quot;
+		Exit Function
+		
+	End If
+	
+End Function
+
+
+
+Function CheckSelectionType( oDocCtrl )
+	&apos;Is the selected object a 
+	On Error Goto ErrorHandler
+	
+	oGraphic = oDocCtrl.getSelection().getByIndex(0)
+	
+	If oGraphic.Title = &quot;PyImage&quot; Then	
+		CheckSelectionType = &quot;PyImage&quot;
+		Exit Function  	
+		
+	Else
+		CheckSelectionType = &quot;&quot;
+		Exit Function  	
+   	EndIf
+   	
+   	ErrorHandler:
+		CheckSelectionType = &quot;&quot;
+		Exit Function
+   		
+End Function
+
+
+Function ReadDialog()
+
+	PyCode = LPDialog.GetControl(&quot;pycode&quot;)
+	FileType = LPDialog.GetControl(&quot;filetype&quot;)
+	Dpi = LPDialog.GetControl(&quot;dpi&quot;)
+	Transparency = LPDialog.GetControl(&quot;transparency&quot;)
+	FigObjVar = LPDialog.GetControl(&quot;figobjvar&quot;)
+	OutFilename = LPDialog.GetControl(&quot;outfilename&quot;)
+	SaveFigKwargs = LPDialog.GetControl(&quot;savefigkwargs&quot;)
+	PyExec = LPDialog.GetControl(&quot;pyexec&quot;)
+	GrXPos = LPDialog.GetControl(&quot;figxpos&quot;)
+	GrYPos = LPDialog.GetControl(&quot;figypos&quot;)
+	ResetSize = LPDialog.GetControl(&quot;reset_size&quot;).State
+	
+	&apos;bug if no kwargs are given for savefig argument
+	If SaveFigKwargs.Text = &quot;&quot; Then
+		SaveFigKwargs.Text = &quot;   &quot;
+	End If
+	
+	ReadDialog = 1
+	
+End Function
+
+
+Function PopulateDialog( Dlg, sPyCode, sFileType, sDpi, sTransparency, sFigObjVar, sOutFilename, sSaveFigKwargs, sPyExec, sGrXPos, sGrYPos )
+
+	Dlg.GetControl(&quot;pycode&quot;).setText(sPyCode)
+	Dlg.GetControl(&quot;filetype&quot;).setText(sFileType)
+	Dlg.GetControl(&quot;dpi&quot;).setText(sDpi)
+	Dlg.GetControl(&quot;transparency&quot;).setState(sTransparency)
+	Dlg.GetControl(&quot;figobjvar&quot;).setText(sFigObjVar)
+	Dlg.GetControl(&quot;outfilename&quot;).setText(sOutFilename)
+	Dlg.GetControl(&quot;savefigkwargs&quot;).setText(sSaveFigKwargs)
+	Dlg.GetControl(&quot;pyexec&quot;).setText(sPyExec)
+	Dlg.GetControl(&quot;figxpos&quot;).setText(sGrXPos)
+	Dlg.GetControl(&quot;figypos&quot;).setText(sGrYPos)
+	Dlg.GetControl(&quot;reset_size&quot;).setState(sResetSize)
+	
+	PopulateDialog = Dlg
+
+End Function
+
+
+Function ResetDialog()
+
+    defaults = &quot;import numpy as np&quot; &amp; chr(10) &amp;_
+               &quot;import matplotlib.pyplot as plt&quot; &amp; chr(10) &amp; chr(10) &amp;_
+               &quot;fig, ax = plt.subplots(figsize=(5, 3), layout=&apos;constrained&apos;)&quot; &amp; chr(10) &amp;_
+               &quot;§png§100§1§fig§output§bbox_inches=&apos;tight&apos;,§/home/kaustubh/miniconda/envs/tins-py311/bin/python&quot;
+               
+	p = Split( defaults, &quot;§&quot; )	
+	PopulateDialog(LPDialog, p(0), p(1), p(2), p(3), p(4), p(5), p(6), p(7), &quot;500&quot;, &quot;500&quot;)
+	
+End Function
+
+
+Function SetAnimationModeDefaults()
+
+    LPDialog.GetControl(&quot;figobjvar&quot;).setText(&quot;ani&quot;)
+    
+    figname =  LPDialog.GetControl(&quot;figobjvar&quot;)
+
+	code = &quot;import numpy as np&quot; &amp; chr(10) &amp;_
+           &quot;import matplotlib.pyplot as plt&quot; &amp; chr(10) &amp;_
+           &quot;import matplotlib.animation as animation&quot;  &amp; chr(10) &amp; chr(10) &amp; chr(10) &amp;_
+           &quot;fig, ax = plt.subplots(figsize=(5, 3), layout=&apos;constrained&apos;)&quot; &amp; chr(10) &amp; chr(10) &amp;_
+           &quot;data, = ax.plot([], [], &apos;o&apos;)&quot; &amp; chr(10) &amp;_
+           &quot;ax.set_xlim(-1, 10)&quot; &amp; chr(10) &amp;_
+           &quot;ax.set_ylim(-1, 10)&quot; &amp; chr(10) &amp; chr(10) &amp;_
+           &quot;def animate(i):&quot;  &amp; chr(10) &amp;_
+           &quot;    data.set_data([i], [i])&quot; &amp; chr(10) &amp;_
+           &quot;    return [data]&quot; &amp; chr(10) &amp; chr(10) &amp; chr(10) &amp;_
+           figname.Text &amp; &quot; = animation.FuncAnimation(fig, animate, range(10), blit=True, interval=1000, repeat=True)&quot; &amp; chr(10) &amp;_
+           &quot;gif_writer = animation.FFMpegWriter(fps=1)&quot; &amp; chr(10)
+           
+    LPDialog.GetControl(&quot;pycode&quot;).setText(code)
+    LPDialog.GetControl(&quot;filetype&quot;).setText(&quot;gif&quot;)
+    LPDialog.GetControl(&quot;savefigkwargs&quot;).setText(&quot;writer=gif_writer&quot;)
+
+
+End Function
+
+
+Function SetImageModeDefaults()
+
+    LPDialog.GetControl(&quot;figobjvar&quot;).setText(&quot;fig&quot;)
+    
+    figname =  LPDialog.GetControl(&quot;figobjvar&quot;)
+
+	code = &quot;import numpy as np&quot; &amp; chr(10) &amp;_
+           &quot;import matplotlib.pyplot as plt&quot; &amp; chr(10) &amp; chr(10) &amp;_
+           &quot;fig, ax = plt.subplot(figsize=(6, 3), layout=&apos;constrained&apos;)&quot; &amp; chr(10)
+           
+    LPDialog.GetControl(&quot;pycode&quot;).setText(code)
+    LPDialog.GetControl(&quot;filetype&quot;).setText(&quot;png&quot;)
+
+
+End Function
+
+
+
+
+
+
+</script:module>
