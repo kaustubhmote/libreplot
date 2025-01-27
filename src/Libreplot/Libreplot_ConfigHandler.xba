@@ -3,7 +3,7 @@
 <script:module xmlns:script="http://openoffice.org/2000/script" script:name="Libreplot_ConfigHandler" script:language="StarBasic" script:moduleType="normal">REM  *****  BASIC  *****
 
 Global ConfigDialog as Object
-
+Global ConfigEditorDialog as Object
 
 Sub StartConfigHandler
 
@@ -29,10 +29,10 @@ Function ValidateConfig(configPath as String) as Boolean
    ValidateConfig = True
 End Function
 
+
 Sub SaveConfig
 	WriteToFile(PathConfig.Item(&quot;editor&quot;), ConfigDialog.GetControl(&quot;editor&quot;).Text)
-	WriteToFile(PathConfig.Item(&quot;pyexec&quot;), ConfigDialog.GetControl(&quot;pyexec&quot;).Text)
-	
+	WriteToFile(PathConfig.Item(&quot;pyexec&quot;), ConfigDialog.GetControl(&quot;pyexec&quot;).Text)	
 	ConfigDialog.endExecute()
 End Sub
 
@@ -42,10 +42,122 @@ Sub CloseWithoutSaving
 End Sub
 
 
+Sub CloseEditorWithoutSaving
+	ConfigEditorDialog.endExecute()
+End Sub
+
+
+
 Sub ResetDefaults
 	WriteToFile(PathConfig.Item(&quot;default_image&quot;), DefaultMatplotlibImageCode())
 	WriteToFile(PathConfig.Item(&quot;default_animation&quot;), DefaultMatplotlibAnimationCode())
 End Sub
+
+
+Sub StartConfigEditor_ImagePreamble
+	Dim oFileAccess as Object
+    oFileAccess = CreateUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)    
+    BasicLibraries.LoadLibrary(&quot;Tools&quot;)
+    ConfigEditorDialog = LoadDialog(&quot;Libreplot&quot;, &quot;Libreplot_ConfigEditor&quot;)    
+    ConfigEditorDialog.GetControl(&quot;edit_file&quot;).setText(&quot;Image Preamble&quot;)
+    ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;default_image&quot;)))
+    ConfigEditorDialog.execute()
+End Sub
+
+
+Sub StartConfigEditor_AnimationPreamble
+	Dim oFileAccess as Object
+    oFileAccess = CreateUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)    
+    BasicLibraries.LoadLibrary(&quot;Tools&quot;)
+    ConfigEditorDialog = LoadDialog(&quot;Libreplot&quot;, &quot;Libreplot_ConfigEditor&quot;)    
+    ConfigEditorDialog.GetControl(&quot;edit_file&quot;).setText(&quot;Animation Preamble&quot;)
+    ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;default_animation&quot;)))
+    ConfigEditorDialog.execute()
+End Sub
+
+
+Sub StartConfigEditor_CustomPreamble
+	Dim oFileAccess as Object
+    oFileAccess = CreateUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)    
+    BasicLibraries.LoadLibrary(&quot;Tools&quot;)
+    ConfigEditorDialog = LoadDialog(&quot;Libreplot&quot;, &quot;Libreplot_ConfigEditor&quot;)    
+    ConfigEditorDialog.GetControl(&quot;edit_file&quot;).setText(&quot;Custom Preamble&quot;)
+    ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;custom&quot;)))
+    ConfigEditorDialog.execute()
+End Sub
+
+
+Sub StartConfigEditor_History
+	Dim oFileAccess as Object
+    oFileAccess = CreateUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)    
+    BasicLibraries.LoadLibrary(&quot;Tools&quot;)
+    ConfigEditorDialog = LoadDialog(&quot;Libreplot&quot;, &quot;Libreplot_ConfigEditor&quot;)    
+    ConfigEditorDialog.GetControl(&quot;edit_file&quot;).setText(&quot;History&quot;)
+    ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;history&quot;)))
+    ConfigEditorDialog.execute()
+End Sub
+
+
+Sub StartConfigEditor_Matplotlibrc
+	Dim oFileAccess as Object
+    oFileAccess = CreateUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)    
+    BasicLibraries.LoadLibrary(&quot;Tools&quot;)
+    ConfigEditorDialog = LoadDialog(&quot;Libreplot&quot;, &quot;Libreplot_ConfigEditor&quot;)    
+    ConfigEditorDialog.GetControl(&quot;edit_file&quot;).setText(&quot;Matplotlibrc&quot;)
+    ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;matplotlibrc&quot;)))
+    ConfigEditorDialog.execute()
+End Sub
+
+
+
+
+Sub SaveConfigEditor
+
+	filename = ConfigEditorDialog.GetControl(&quot;edit_file&quot;).Text
+	toWrite =  ConfigEditorDialog.GetControl(&quot;config_edit&quot;).Text
+	&apos;Msgbox toWrite
+
+	If filename = &quot;Matplotlibrc&quot; Then
+		WriteToFile(PathConfig.Item(&quot;matplotlibrc&quot;), toWrite)
+	End If
+	If filename = &quot;History&quot; Then
+		WriteToFile(PathConfig.Item(&quot;history&quot;), toWrite)
+	End If
+	If filename = &quot;Custom Preamble&quot; Then
+		WriteToFile(PathConfig.Item(&quot;custom&quot;), toWrite)
+	End if
+	If filename = &quot;Animation Preamble&quot; Then
+		WriteToFile(PathConfig.Item(&quot;default_animation&quot;), toWrite)
+	End If
+	If filename = &quot;Image Preamble&quot; Then
+		WriteToFile(PathConfig.Item(&quot;default_image&quot;), toWrite)
+	End If
+
+	MsgBox &quot;Configuration for &quot; &amp; filename &amp; &quot; saved.&quot;
+	CloseEditorWithoutSaving()
+
+End Sub
+
+
+Sub ResetConfigEditor
+
+	filename = ConfigEditorDialog.GetControl(&quot;edit_file&quot;).Text
+
+	&apos;If filename = &quot;Matplotlibrc&quot; Then
+    &apos;	ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;matplotlibrc&quot;)))
+	&apos;Else If filename = &quot;History&quot; Then
+   	&apos;	ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;history&quot;)))
+	&apos;Else If filename = &quot;Custom Preamble&quot; Then
+    &apos;	ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;custom&quot;)))
+	&apos;Else If filename = &quot;Animation Preamble&quot; Then
+	&apos;    ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;default_animation&quot;)))
+	&apos;Else If filename = &quot;Image Preamble&quot; Then
+    &apos;	ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;default_image&quot;)))
+	&apos;End If
+
+End Sub
+
+
 
 
 
