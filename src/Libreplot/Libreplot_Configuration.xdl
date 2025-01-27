@@ -9,7 +9,6 @@
  <dlg:bulletinboard>
   <dlg:fixedline dlg:id="FixedLine2" dlg:tab-index="0" dlg:left="34" dlg:top="100" dlg:width="2" dlg:height="0"/>
   <dlg:text dlg:id="Label3" dlg:tab-index="3" dlg:left="3" dlg:top="150" dlg:width="103" dlg:height="10" dlg:page="1" dlg:value="python"/>
-  <dlg:button dlg:id="CommandButton1" dlg:tab-index="4" dlg:left="43" dlg:top="188" dlg:width="45" dlg:height="15" dlg:help-text="Save system configuration" dlg:default="true" dlg:value="Cancel"/>
   <dlg:fixedline dlg:id="FixedLine1" dlg:tab-index="6" dlg:left="3" dlg:top="105" dlg:width="190" dlg:height="2"/>
   <dlg:fixedline dlg:id="FixedLine3" dlg:tab-index="7" dlg:left="1" dlg:top="29" dlg:width="192" dlg:height="2"/>
   <dlg:button dlg:id="AnimationPreamble" dlg:tab-index="8" dlg:disabled="true" dlg:left="50" dlg:top="46" dlg:width="45" dlg:height="15" dlg:help-text="Save system configuration" dlg:default="true" dlg:value="Animation"/>
@@ -39,11 +38,17 @@
    </dlg:menupopup>
   </dlg:combobox>
   <dlg:text dlg:id="Label9" dlg:tab-index="21" dlg:left="97" dlg:top="74" dlg:width="36" dlg:height="9" dlg:value="Keep"/>
-  <dlg:filecontrol dlg:style-id="2" dlg:id="FileControl2" dlg:tab-index="22" dlg:left="3" dlg:top="133" dlg:width="190" dlg:height="15" dlg:page="1"/>
   <dlg:text dlg:id="Label6" dlg:tab-index="23" dlg:left="3" dlg:top="121" dlg:width="103" dlg:height="10" dlg:page="1" dlg:value="external code editor"/>
-  <dlg:filecontrol dlg:style-id="2" dlg:id="pyInterpreter" dlg:tab-index="1" dlg:left="3" dlg:top="161" dlg:width="190" dlg:height="15" dlg:page="1"/>
-  <dlg:button dlg:id="saveConfig" dlg:tab-index="2" dlg:left="108" dlg:top="188" dlg:width="45" dlg:height="15" dlg:help-text="Save system configuration" dlg:default="true" dlg:value="Save">
+  <dlg:button dlg:id="saveConfig" dlg:tab-index="2" dlg:left="70" dlg:top="188" dlg:width="55" dlg:height="15" dlg:help-text="Save configuration and close" dlg:default="true" dlg:value="Save">
    <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.script:Libreplot.Libreplot_ConfigHandler.SaveConfig?language=Basic&amp;location=application" script:language="Script"/>
+  </dlg:button>
+  <dlg:filecontrol dlg:style-id="2" dlg:id="editor" dlg:tab-index="22" dlg:left="3" dlg:top="133" dlg:width="190" dlg:height="15" dlg:page="1" dlg:help-text="External Code Editor (eg. /usr/bin/gedit)"/>
+  <dlg:filecontrol dlg:style-id="2" dlg:id="pyexec" dlg:tab-index="1" dlg:left="3" dlg:top="161" dlg:width="190" dlg:height="15" dlg:page="1" dlg:help-text="Python Executable (eg. /usr/bin/python)"/>
+  <dlg:button dlg:id="reset" dlg:tab-index="24" dlg:left="132" dlg:top="188" dlg:width="55" dlg:height="15" dlg:help-text="Restore default code for image and animation and clear history" dlg:default="true" dlg:value="Reset Defaults">
+   <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.script:Libreplot.Libreplot_ConfigHandler.ResetDefaults?language=Basic&amp;location=application" script:language="Script"/>
+  </dlg:button>
+  <dlg:button dlg:id="cancel" dlg:tab-index="4" dlg:left="8" dlg:top="188" dlg:width="55" dlg:height="15" dlg:help-text="Close Without Saving Changes" dlg:default="true" dlg:value="Cancel">
+   <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.script:Libreplot.Libreplot_ConfigHandler.CloseWithoutSaving?language=Basic&amp;location=application" script:language="Script"/>
   </dlg:button>
  </dlg:bulletinboard>
 </dlg:window>

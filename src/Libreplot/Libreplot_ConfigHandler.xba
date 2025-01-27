@@ -2,117 +2,76 @@
 <!DOCTYPE script:module PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "module.dtd">
 <script:module xmlns:script="http://openoffice.org/2000/script" script:name="Libreplot_ConfigHandler" script:language="StarBasic" script:moduleType="normal">REM  *****  BASIC  *****
 
-Dim ConfigDialog as Object
-Dim oFileAccess as Object
+Global ConfigDialog as Object
+
 
 Sub StartConfigHandler
+
+	Dim oFileAccess as Object
     oFileAccess = CreateUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)    
     BasicLibraries.LoadLibrary(&quot;Tools&quot;)
-    DefaultSysConfig()
-    
     ConfigDialog = LoadDialog(&quot;Libreplot&quot;, &quot;Libreplot_Configuration&quot;)
+    ConfigDialog = PopulateConfigDialog(ConfigDialog)
+        
     ConfigDialog.execute()
     
-
 End Sub
+
+
+Function PopulateConfigDialog( Dlg )
+	Dlg.GetControl(&quot;editor&quot;).setText(ReadFileContent(PathConfig.Item(&quot;editor&quot;)))
+	Dlg.GetControl(&quot;pyexec&quot;).setText(ReadFileContent(PathConfig.Item(&quot;pyexec&quot;)))	
+	PopulateConfigDialog = Dlg
+End Function
 
 
 Function ValidateConfig(configPath as String) as Boolean
    ValidateConfig = True
 End Function
 
-
-Function saveConfig() as Boolean
-    
-    &apos; default python interpreter
-    writePythonInterpreterConfig(ConfigDialog.GetControl(&quot;pyInterpreter&quot;).Text, oFileAccess)
-End Function
-
-
-
-
-
-Function ReadFileContents() As String
-    Dim oFileAccess As Object
-    Dim oStream As Object
-    Dim aData() As Byte
-    Dim sFileContent As String
-    Dim i As Integer
-    Dim history() as String
-    
-    filePath = &quot;/home/kaustubh/Desktop/test.txt&quot;
-    oFileAccess = createUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
-    
-    If oFileAccess.Exists(filePath) Then
-        oStream = oFileAccess.OpenFileRead(filePath)
-        oStream.readBytes(aData(), oStream.available())
-        oStream.closeInput()
-        
-        &apos; Build the string from the byte array
-        For i = LBound(aData) To UBound(aData)
-            sFileContent = sFileContent &amp; Chr(aData(i))
-        Next i
-    End If
-    
-    history = Split(sFileContent,  &quot;#&lt;&lt;&lt;LIBREPLOT---SEPARATOR&gt;&gt;&gt;#&quot; &amp; chr(10) )
-    
-    MsgBox LBound(history)
-    MsgBox UBound(history)
-    
-    For i = LBound(history) To Ubound(history)
-    	MsgBox history(i)
-    Next i
-
-End Function
-
-
-Sub AppendStringToFile(filePath As String, textToAppend As String)
-    Dim oFileAccess As Object
-    Dim oStream As Object
-    
-    oFileAccess = CreateUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
-    
-    If oFileAccess.Exists(filePath) Then
-        &apos; Open the file for appending
-        oStream = oFileAccess.OpenFileReadWrite(filePath)
-        oStream.Seek(oStream.Length) &apos; Move to the end of the file
-        
-        &apos; Append the text to the file
-        oStream.WriteString(textToAppend)
-        oStream.CloseOutput()
-    End If
+Sub SaveConfig
+	WriteToFile(PathConfig.Item(&quot;editor&quot;), ConfigDialog.GetControl(&quot;editor&quot;).Text)
+	WriteToFile(PathConfig.Item(&quot;pyexec&quot;), ConfigDialog.GetControl(&quot;pyexec&quot;).Text)
+	
+	ConfigDialog.endExecute()
 End Sub
 
 
-Sub TestAppendStringToFile()
-    Dim filePath As String
-    Dim textToAppend As String
-    
-    &apos; Specify the file path
-    filePath = &quot;/home/kaustubh/Desktop/test.txt&quot;
-    
-    &apos; Specify the text to append
-    textToAppend = &quot;#&lt;&lt;&lt;LIBREPLOT---SEPARATOR&gt;&gt;&gt;#&quot; &amp; &quot;This is the text to append.&quot;
-    
-    &apos; Append the text to the file
-    AppendStringToFile filePath, textToAppend
+Sub CloseWithoutSaving
+	ConfigDialog.endExecute()
 End Sub
 
-Function writePythonInterpreterConfig(pythonInterpreter as String) as Boolean   
-    If oFileAccess.Exists(pythonInterpreter) Then
-        oStream = oFileAccess.OpenFileReadWrite(g_PythonSysPath)
-        oStream.WriteString(pythonInterpreter)
-        oStream.CloseOutput()
-          
-        writePythonInterpreterConfig = 1 
-    Else
-    	MsgBox &quot;Problem Saving Python Interpreter&quot;
-    	writePythonInterpreterConfig = 0
-    Endif
- 
-         writePythonInterpreterConfig = 1   
-    
-    
+
+Sub ResetDefaults
+	WriteToFile(PathConfig.Item(&quot;default_image&quot;), DefaultMatplotlibImageCode())
+	WriteToFile(PathConfig.Item(&quot;default_animation&quot;), DefaultMatplotlibAnimationCode())
+End Sub
+
+
+
+Function DefaultMatplotlibImageCode
+    DefaultMatplotlibImageCode =  &quot;&quot; &amp;_
+    &quot;import matplotlib.pyplot as plt&quot; &amp; chr(10) &amp;_  
+    &quot;fig, ax = plt.subplots(figsize=(5, 3), layout=&apos;constrained&apos;)&quot; &amp; chr(10)
 End Function
+
+
+Function DefaultMatplotlibAnimationCode
+    DefaultMatplotlibAnimationCode = &quot;&quot; &amp;_ 
+    &quot;import numpy as np&quot; &amp; chr(10) &amp;_
+ 	&quot;import matplotlib.pyplot as plt&quot; &amp; chr(10) &amp;_
+	&quot;import matplotlib.animation as animation&quot; &amp; chr(10) &amp; chr(10) &amp;_
+	&quot;fig, ax = plt.subplots(figsize=(5, 3), layout=&apos;constrained&apos;)&quot; &amp; chr(10)  &amp; chr(10) &amp;_
+	&quot;data, = ax.plot([], [], &apos;o&apos;)&quot; &amp; chr(10) &amp;_
+	&quot;ax.set_xlim(-1, 10)&quot; &amp; chr(10) &amp;_
+	&quot;ax.set_ylim(-1, 10)&quot; &amp; chr(10)  &amp; chr(10) &amp;_
+	&quot;def animate(i):&quot; &amp; chr(10) &amp;_
+    &quot;    data.set_data([i], [i])&quot; &amp; chr(10) &amp;_
+	&quot;    return [data]&quot; &amp; chr(10)  &amp; chr(10) &amp;_
+	&quot;ani = animation.FuncAnimation(fig, animate, range(10), blit=True, interval=1000, repeat=True)&quot; &amp; chr(10) &amp;_
+	&quot;gif_writer = animation.FFMpegWriter(fps=1)&quot; &amp; chr(10)
+End Function
+
+
 
 </script:module>

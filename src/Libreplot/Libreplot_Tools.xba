@@ -10,9 +10,112 @@ Dim g_AnimationPreamblePath as String
 Dim g_CustomPreamblePath as String
 Dim g_PythonSysPath as String
 Dim g_DefaultsPath as String
+Dim g_ExternalEditorPath as String
+
+Global LibreplotConfig As Variant
+Global GraphicConfig As Variant
+Global PathConfig As Variant
 
 
-Sub CreatePath(fpath as String, ftype as String) as String
+
+Sub CreatePathConfig
+	GlobalScope.BasicLibraries.loadLibrary(&quot;ScriptForge&quot;)
+	PathConfig = CreateScriptService(&quot;Dictionary&quot;)
+
+    Dim aService as Variant, oFileAccess as Variant	
+	aService = CreateUnoService(&quot;com.sun.star.util.PathSubstitution&quot;)
+	oFileAccess = CreateUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
+	PathConfig.add(&quot;base&quot;, CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/&quot;, &quot;folder&quot;))
+	
+	PathConfig.add(&quot;config&quot;, CreatePath(PathConfig.Item(&quot;base&quot;) &amp; &quot;config/&quot;, &quot;folder&quot;))
+	PathConfig.add(&quot;tmp&quot;, CreatePath(PathConfig.Item(&quot;base&quot;) &amp; &quot;tmp/&quot;, &quot;folder&quot;))
+	PathConfig.add(&quot;default_image&quot;, CreatePath(PathConfig.Item(&quot;config&quot;) &amp; &quot;default_image.txt&quot;, &quot;file&quot;))
+	PathConfig.add(&quot;default_animation&quot;, CreatePath(PathConfig.Item(&quot;config&quot;) &amp; &quot;default_animation.txt&quot;, &quot;file&quot;))
+	PathConfig.add(&quot;custom&quot;, CreatePath(PathConfig.Item(&quot;config&quot;) &amp; &quot;custom.txt&quot;, &quot;file&quot;))	
+	PathConfig.add(&quot;history&quot;, CreatePath(PathConfig.Item(&quot;config&quot;) &amp; &quot;history.txt&quot;, &quot;file&quot;))
+	PathConfig.add(&quot;pyexec&quot;, CreatePath(PathConfig.Item(&quot;config&quot;) &amp; &quot;pyexec.txt&quot;, &quot;file&quot;))
+	PathConfig.add(&quot;editor&quot;, CreatePath(PathConfig.Item(&quot;config&quot;) &amp; &quot;editor.txt&quot;, &quot;file&quot;))
+	PathConfig.add(&quot;matplotlibrc&quot;, CreatePath(PathConfig.Item(&quot;config&quot;) &amp; &quot;matplotlibrc.txt&quot;, &quot;file&quot;))
+	PathConfig.add(&quot;pythonfile&quot;, CreatePath(PathConfig.Item(&quot;tmp&quot;) &amp; &quot;libreplot_tempfile.py&quot;, &quot;file&quot;))
+	PathConfig.add(&quot;status&quot;, CreatePath(PathConfig.Item(&quot;tmp&quot;) &amp; &quot;libreplot_error.log&quot;, &quot;file&quot;))
+	PathConfig.add(&quot;output&quot;, &quot;&quot;)
+End Sub
+
+
+Sub CreateLibreplotConfig
+	GlobalScope.BasicLibraries.loadLibrary(&quot;ScriptForge&quot;)
+	LibreplotConfig = CreateScriptService(&quot;Dictionary&quot;)
+	
+	LibreplotConfig.add(&quot;pyexec&quot;, ReadFileContent(PathConfig.Item(&quot;pyexec&quot;)))
+	LibreplotConfig.add(&quot;editor&quot;, ReadFileContent(PathConfig.Item(&quot;editor&quot;)))
+	LibreplotConfig.add(&quot;matplotlibrc&quot;, PathConfig.Item(&quot;matplotlibrc&quot;))
+	LibreplotConfig.add(&quot;default_image&quot;, ReadFileContent(PathConfig.Item(&quot;default_image&quot;)))
+	LibreplotConfig.add(&quot;default_animation&quot;, ReadFileContent(PathConfig.Item(&quot;default_animation&quot;)))
+	LibreplotConfig.add(&quot;custom_code&quot;, ReadFileContent(PathConfig.Item(&quot;custom&quot;)))
+	LibreplotConfig.add(&quot;max_history&quot;, 10)
+	LibreplotConfig.add(&quot;num_history&quot;, 1090)
+	
+	&apos;edit items in the configuration
+	history = SPLIT(ReadFileContent(PathConfig.Item(&quot;history&quot;)), &quot;##----LIBREPLOT-HISTORY-SEPARATOR----##&quot; &amp; chr(10)) 
+	LibreplotConfig.add(&quot;history&quot;, history)
+	
+	If UBound(history) &gt; 0 Then
+		LibreplotConfig.ReplaceItem(&quot;max_history&quot;, CINT(history(0)))
+		LibreplotConfig.ReplaceItem(&quot;num_history&quot;, UBound(history))
+	Endif
+
+End Sub
+
+Sub CreateGraphicConfig
+	GlobalScope.BasicLibraries.loadLibrary(&quot;ScriptForge&quot;)
+	GraphicConfig = CreateScriptService(&quot;Dictionary&quot;)
+	
+	GraphicConfig.add(&quot;pycode&quot;, ReadFileContent(PathConfig.Item(&quot;default_image&quot;)))
+	GraphicConfig.add(&quot;type&quot;, &quot;png&quot;)
+	GraphicConfig.add(&quot;dpi&quot;, 100)
+	GraphicConfig.add(&quot;pyexec&quot;, LibreplotConfig.Item(&quot;pyexec&quot;))
+	GraphicConfig.add(&quot;xpos&quot;, &quot;7000&quot;)
+	GraphicConfig.add(&quot;ypos&quot;, &quot;4000&quot;)
+	GraphicConfig.add(&quot;height&quot;, 500)
+	GraphicConfig.add(&quot;width&quot;, 300)
+	GraphicConfig.add(&quot;set_height&quot;, False)
+	GraphicConfig.add(&quot;set_width&quot;, False)
+	GraphicConfig.add(&quot;reset_position&quot;, False)
+	GraphicConfig.add(&quot;maintain_aspect&quot;, True)
+	GraphicConfig.add(&quot;save_command&quot;, &quot;fig.savefig(OUTPUT, dpi=100, bbox_inches=&apos;tight&apos;, transparent=True)&quot;)
+	GraphicConfig.add(&quot;created&quot;, &quot; &quot;)
+	GraphicConfig.add(&quot;modified&quot;, &quot; &quot;)
+	GraphicConfig.add(&quot;edit_mode&quot;, False)
+	
+	PathConfig.ReplaceItem(&quot;output&quot;, PathConfig.Item(&quot;tmp&quot;) &amp; &quot;output.&quot; &amp; GraphicConfig.Item(&quot;type&quot;))
+
+End Sub
+
+
+Sub EditGraphicConfig(Graphic As Variant)
+
+	Dim description as Variant
+	description = SPLIT(Graphic.Description, &quot;§&quot;)
+
+	GraphicConfig.ReplaceItem(&quot;pycode&quot;, description(0))
+	GraphicConfig.ReplaceItem(&quot;type&quot;, description(1))
+	GraphicConfig.ReplaceItem(&quot;dpi&quot;, description(2))
+	GraphicConfig.ReplaceItem(&quot;pyexec&quot;, description(3))
+	GraphicConfig.ReplaceItem(&quot;xpos&quot;, Graphic.Position.X)
+	GraphicConfig.ReplaceItem(&quot;ypos&quot;, Graphic.Position.Y)
+	GraphicConfig.ReplaceItem(&quot;height&quot;, Graphic.Size.Height)
+	GraphicConfig.ReplaceItem(&quot;width&quot;, Graphic.Size.Width)
+	GraphicConfig.ReplaceItem(&quot;set_height&quot;, False)
+	GraphicConfig.ReplaceItem(&quot;set_width&quot;, False)
+	GraphicConfig.ReplaceItem(&quot;reset_position&quot;, False)
+	GraphicConfig.ReplaceItem(&quot;maintain_aspect&quot;, True)
+	GraphicConfig.ReplaceItem(&quot;save_command&quot;, description(4))
+	GraphicConfig.ReplaceItem(&quot;created&quot;, description(5))
+	GraphicConfig.ReplaceItem(&quot;modified&quot;, description(6))
+	PathConfig.ReplaceItem(&quot;output&quot;, PathConfig.Item(&quot;tmp&quot;) &amp; &quot;output.&quot; &amp; GraphicConfig.Item(&quot;type&quot;))
+End Sub
+
+Function CreatePath(fpath as String, ftype as String) as String
 	
 	oFileAccess = createUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
     
@@ -28,28 +131,7 @@ Sub CreatePath(fpath as String, ftype as String) as String
     End If
     
     CreatePath = fpath    
-End Sub
-
-
-Sub DefaultSysConfig()
-	&apos; Service to access the user&apos;s paths information
-    Dim aService as Variant, oFileAccess as Variant	
-	aService = CreateUnoService(&quot;com.sun.star.util.PathSubstitution&quot;)
-	oFileAccess = createUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
-	
-	&apos; User path and temp path
- 	g_UserPath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/&quot;, &quot;folder&quot;)
-	g_TmpPath  = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/tmp/&quot;, &quot;folder&quot;)
-	g_ConfigPath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/&quot;, &quot;folder&quot;)
-	g_HistoryPath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/history.txt&quot;, &quot;file&quot;)
-	g_MatplotlibrcPath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/matplotlibrc&quot;, &quot;file&quot;)
-	g_ImagePreamblePath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/image_preamble.txt&quot;, &quot;file&quot;)
-	g_AnimationPreamblePath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/animation_preamble.txt&quot;, &quot;file&quot;)
-	g_CustomPreamblePath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/custom_preamble.txt&quot;, &quot;file&quot;)
-	g_PythonSysPath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/pythonsyspath.txt&quot;, &quot;file&quot;)
-	g_DefaultsPath = CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/config/defaults.txt&quot;, &quot;file&quot;)
-	
-End Sub
+End Function
 
 
 Function ImportGraphic(filepath as String) as Boolean
@@ -131,15 +213,62 @@ Sub SetAttributes( oShape as Variant )
 	&apos; Items in te description are separated using &apos;§&apos;. Hopefully noone needs to use that in their figures
 	
 	oShape.Title = &quot;PyImage&quot;
-	oShape.Description =  PyCode.Text &amp; &quot;§&quot; &amp;_
-						  FileType.Text &amp; &quot;§&quot; &amp;_
-						  Dpi.Text &amp; &quot;§&quot; &amp;_
-						  Transparency.State &amp; &quot;§&quot; &amp;_
-						  FigobjVar.Text &amp; &quot;§&quot; &amp;_
-						  OutFilename.Text &amp; &quot;§&quot; &amp;_
-	                      SaveFigKwargs.Text &amp; &quot;§&quot; &amp;_
-	                      PyExec.Text 
-	                     
+	oShape.Description =  &quot;test&quot;
 	
 End Sub
+
+Function ReadFileContent(filepath As String)
+ 	Dim FileHandle As Integer, OneLine As String, Text as String
+ 	
+	FileHandle = FreeFile
+	Open filepath For Input As #FileHandle
+
+    Text = &quot;&quot;
+	Do While Not Eof(FileHandle)
+		Line Input #FileHandle, OneLine
+		If Text = &quot;&quot; Then
+			Text = OneLine
+		Else
+			Text = Text &amp; chr(10) &amp; OneLine
+		Endif
+	Loop
+	Close #FileHandle	
+	ReadFileContent = Text
+End Function
+
+Sub WriteToFile(filepath as String, Content as String)
+	Dim oFileAccess as Variant, oTextStream as Variant
+	oFileAccess = createUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
+	oTextStream  = createUnoService(&quot;com.sun.star.io.TextOutputStream&quot;)
+	
+	If oFileAccess.exists( filepath ) Then oFileAccess.kill( filepath )
+    oTextStream.setOutputStream( oFileAccess.openFileWrite( filepath ) )
+    oTextStream.writeString( Content )
+    oTextStream.closeOutput()
+End Sub
+
+
+
+Sub AppendToFile(filepath as String, Content as String)
+	Dim oFileAccess as Variant, oTextStream as Variant
+	oFileAccess = createUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
+	oTextStream  = createUnoService(&quot;com.sun.star.io.TextOutputStream&quot;)
+	
+	OriginalContent = ReadFileContent(filepath)
+	Content = OriginalContent &amp; chr(10) &amp; Content
+	
+	If oFileAccess.exists( filepath ) Then oFileAccess.kill( filepath )
+    oTextStream.setOutputStream( oFileAccess.openFileWrite( filepath ) )
+    oTextStream.writeString( content )
+    oTextStream.closeOutput()   
+End Sub
+
+
+
+Function NormalizeURL(filepath As String)
+	NormalizeURL =  Right(filepath, Len(filepath)-7)
+End Function
+
+
+
 </script:module>
