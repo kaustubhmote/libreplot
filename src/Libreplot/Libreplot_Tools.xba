@@ -1,21 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE script:module PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "module.dtd">
-<script:module xmlns:script="http://openoffice.org/2000/script" script:name="Libreplot_Tools" script:language="StarBasic" script:moduleType="normal">Dim g_TmpPath as String
-Dim g_UserPath as String
-Dim g_ConfigPath as String
-Dim g_HistoryPath as String
-Dim g_MatplotlibrcPath as String
-Dim g_ImagePreamblePath as String
-Dim g_AnimationPreamblePath as String
-Dim g_CustomPreamblePath as String
-Dim g_PythonSysPath as String
-Dim g_DefaultsPath as String
-Dim g_ExternalEditorPath as String
-
-Global LibreplotConfig As Variant
+<script:module xmlns:script="http://openoffice.org/2000/script" script:name="Libreplot_Tools" script:language="StarBasic" script:moduleType="normal">Global LibreplotConfig As Variant
 Global GraphicConfig As Variant
 Global PathConfig As Variant
-
 
 
 Sub CreatePathConfig
@@ -52,18 +39,27 @@ Sub CreateLibreplotConfig
 	LibreplotConfig.add(&quot;default_image&quot;, ReadFileContent(PathConfig.Item(&quot;default_image&quot;)))
 	LibreplotConfig.add(&quot;default_animation&quot;, ReadFileContent(PathConfig.Item(&quot;default_animation&quot;)))
 	LibreplotConfig.add(&quot;custom_code&quot;, ReadFileContent(PathConfig.Item(&quot;custom&quot;)))
-	LibreplotConfig.add(&quot;max_history&quot;, 10)
-	LibreplotConfig.add(&quot;num_history&quot;, 1090)
+	LibreplotConfig.add(&quot;max_history&quot;, 100)
+	LibreplotConfig.add(&quot;num_history&quot;, 0)
 	
 	&apos;edit items in the configuration
-	history = SPLIT(ReadFileContent(PathConfig.Item(&quot;history&quot;)), &quot;##----LIBREPLOT-HISTORY-SEPARATOR----##&quot; &amp; chr(10)) 
+	history = ReadFileContent(PathConfig.Item(&quot;history&quot;))
+	If history = &quot;&quot; Then
+		history = LibreplotConfig.Item(&quot;max_history&quot;) &amp; chr(10) &amp; &quot;##----LIBREPLOT-HISTORY-SEPARATOR----##&quot;  &amp; chr(10)
+		history = SPLIT(history, &quot;##----LIBREPLOT-HISTORY-SEPARATOR----##&quot; &amp; chr(10))
+	Else
+		history = SPLIT(ReadFileContent(PathConfig.Item(&quot;history&quot;)), &quot;##----LIBREPLOT-HISTORY-SEPARATOR----##&quot; &amp; chr(10))
+	End If 
+	
+	&apos;Msgbox history
 	LibreplotConfig.add(&quot;history&quot;, history)
+	LibreplotConfig.ReplaceItem(&quot;max_history&quot;, CINT(history(0)))
 	
 	If UBound(history) &gt; 0 Then
-		LibreplotConfig.ReplaceItem(&quot;max_history&quot;, CINT(history(0)))
-		LibreplotConfig.ReplaceItem(&quot;num_history&quot;, UBound(history))
-	Endif
+		LibreplotConfig.ReplaceItem(&quot;num_history&quot;, UBound(history))	
+	End If	
 
+	
 End Sub
 
 Sub CreateGraphicConfig
@@ -86,6 +82,7 @@ Sub CreateGraphicConfig
 	GraphicConfig.add(&quot;created&quot;, &quot; &quot;)
 	GraphicConfig.add(&quot;modified&quot;, &quot; &quot;)
 	GraphicConfig.add(&quot;edit_mode&quot;, False)
+	GraphicConfig.add(&quot;aspect&quot;, GraphicConfig.Item(&quot;width&quot;) / GraphicConfig.Item(&quot;height&quot;))
 	
 	PathConfig.ReplaceItem(&quot;output&quot;, PathConfig.Item(&quot;tmp&quot;) &amp; &quot;output.&quot; &amp; GraphicConfig.Item(&quot;type&quot;))
 
@@ -112,7 +109,9 @@ Sub EditGraphicConfig(Graphic As Variant)
 	GraphicConfig.ReplaceItem(&quot;save_command&quot;, description(4))
 	GraphicConfig.ReplaceItem(&quot;created&quot;, description(5))
 	GraphicConfig.ReplaceItem(&quot;modified&quot;, description(6))
+	GraphicConfig.ReplaceItem(&quot;aspect&quot;, GraphicConfig.Item(&quot;width&quot;) / GraphicConfig.Item(&quot;height&quot;))
 	PathConfig.ReplaceItem(&quot;output&quot;, PathConfig.Item(&quot;tmp&quot;) &amp; &quot;output.&quot; &amp; GraphicConfig.Item(&quot;type&quot;))
+
 End Sub
 
 Function CreatePath(fpath as String, ftype as String) as String
@@ -135,6 +134,18 @@ End Function
 
 
 Function ImportGraphic(filepath as String) as Boolean
+	dim document as object
+	dim dispatcher as object
+	document = ThisComponent.CurrentController.Frame
+	dispatcher = createUnoService(&quot;com.sun.star.frame.DispatchHelper&quot;)
+	dim args(1) as new com.sun.star.beans.PropertyValue
+	args(0).Name = &quot;FileName&quot;
+	args(0).Value = ConvertToURL(filepath)	
+    dispatcher.executeDispatch(document, &quot;.uno:InsertGraphic&quot;, &quot;&quot;, 0, args())
+End Function
+
+
+Function ImportGraphicViaDraw(filepath as String) as Boolean
 	dim document as object
 	dim dispatcher as object
 	document = ThisComponent.CurrentController.Frame
@@ -206,16 +217,6 @@ Function ImportGraphicIntoClipboard(cURL as String, sEqFormat as String, sEqDPI 
 	oDrawDoc.dispose()
 	
 End Function
-
-
-Sub SetAttributes( oShape as Variant )
-	&apos; PyCode, FileType, Dpi, Transparency, FigobjVar, OutFilename, SaveFigKwargs, PyExec
-	&apos; Items in te description are separated using &apos;§&apos;. Hopefully noone needs to use that in their figures
-	
-	oShape.Title = &quot;PyImage&quot;
-	oShape.Description =  &quot;test&quot;
-	
-End Sub
 
 Function ReadFileContent(filepath As String)
  	Dim FileHandle As Integer, OneLine As String, Text as String
