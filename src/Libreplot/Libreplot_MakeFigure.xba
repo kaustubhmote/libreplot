@@ -161,6 +161,7 @@ Sub ExecPython()
 	Status = ReadFileContent(PathConfig.Item(&quot;status&quot;))
 	
 	If  Status = &quot;SUCCESS&quot; Then
+		&apos;Msgbox &quot;Import &quot; &amp; PathConfig.Item(&quot;output&quot;) &amp; &quot;?&quot;
 		GetImage(PathConfig.Item(&quot;output&quot;))
 		LPDialog.endExecute()
 		
@@ -170,9 +171,9 @@ Sub ExecPython()
 	      		   &quot;The following error message was generated:&quot; &amp; chr(10) &amp; chr(10) &amp;_
 	               Status
 	               
-	    If GraphicConfig(&quot;edit_mode&quot;) = True Then
-	    		SetImageAttributes()
-	    End If
+	    &apos;If GraphicConfig(&quot;edit_mode&quot;) = True Then
+	    		&apos;SetImageAttributes()
+	    &apos;End If
 	            
 		MsgBox(ErrorMsg)
 		
@@ -195,17 +196,14 @@ Sub GetImage(filepath as String)
 	If GraphicConfig.Item(&quot;edit_mode&quot;) = True Then
 		oDispatcher.executeDispatch( oDocCtrl.Frame, &quot;.uno:Delete&quot;, &quot;&quot;, 0, Array())		
 	End If
-	
-
-	
+		
 	&apos; paste the image
 	ImportGraphic(filepath)
 	
-	
 	&apos; Select (the just pasted) image
 	oGraphic = oDocCtrl.getSelection().getByIndex(0)
-
-		
+	oGraphic.Name = &quot;Libreplot Graphic&quot;
+			
 	&apos; Set the position of the image
 	Dim oPosition as Variant
 	oPosition = createUnoStruct( &quot;com.sun.star.awt.Point&quot; ) 
@@ -213,15 +211,27 @@ Sub GetImage(filepath as String)
 	oPosition.X = GraphicConfig.Item(&quot;xpos&quot;)
 	oPosition.Y = GraphicConfig.Item(&quot;ypos&quot;)
 	oGraphic.setPosition(oPosition)
+	
+	
+	if GraphicConfig.Item(&quot;edit_mode&quot;) = True Then
+    	Dim oShapeSize as Variant
+		oShapeSize = createUnoStruct(&quot;com.sun.star.awt.Size&quot;)
+    	oShapeSize.Width = GraphicConfig.Item(&quot;width&quot;)	
+    	oShapeSize.Height = GraphicConfig.Item(&quot;height&quot;)
+    	oGraphic.setSize(oShapeSize)
+    End If	
+
 
 
 	&apos; Set image attributes for further editing
-	SetGraphicAttributes()
+	SetGraphicAttributes(oGraphic)
 
 	&apos; The lines below allow undoing
 	oDispatcher.executeDispatch( oDocCtrl.Frame, &quot;.uno:Cut&quot;, &quot;&quot;, 0, Array())
 	oDispatcher.executeDispatch( oDocCtrl.Frame, &quot;.uno:Paste&quot;, &quot;&quot;, 0, Array())
 	
+	
+	WriteHistory()
 
 	&apos; kill file access
 	&apos;Dim oFileAccess as Variant
@@ -233,9 +243,9 @@ Sub GetImage(filepath as String)
 End Sub
 
 
-Sub SetGraphicAttributes()	
-	oGraphic.Title = &quot;Libreplot Graphic&quot;
-	
+Sub SetGraphicAttributes(oShape as Variant)	
+
+	oShape.Title = &quot;Libreplot Graphic&quot;
 	If GraphicConfig.Item(&quot;edit_mode&quot;) = False Then
 		GraphicConfig.ReplaceItem(&quot;created&quot;, NOW)
 		GraphicConfig.ReplaceItem(&quot;modified&quot;, NOW)		
@@ -243,7 +253,7 @@ Sub SetGraphicAttributes()
 		GraphicConfig.ReplaceItem(&quot;modified&quot;, NOW)
 	Endif
 	
-	oGraphic.Description = GraphicConfig.Item(&quot;pycode&quot;)        &amp; &quot;§&quot; &amp;_
+	oShape.Description = GraphicConfig.Item(&quot;pycode&quot;)        &amp; &quot;§&quot; &amp;_
 	                       GraphicConfig.Item(&quot;type&quot;)          &amp; &quot;§&quot; &amp;_
 	                       GraphicConfig.Item(&quot;dpi&quot;)           &amp; &quot;§&quot; &amp;_
 	                       GraphicConfig.Item(&quot;pyexec&quot;)        &amp; &quot;§&quot; &amp;_
@@ -307,5 +317,34 @@ Sub UpdateFromExternalEditor()
 	LPDialog.GetControl(&quot;pycode&quot;).setText(Code)
 	
 End Sub
+
+
+Sub WriteHistory
+	Dim FullHistory as String
+	
+	For i = 1 To LibreplotConfig.Item(&quot;num_history&quot;)
+		If GraphicConfig.Item(&quot;pycode&quot;) = LibreplotConfig.Item(&quot;history&quot;)(i) Then
+			Msgbox &quot;Found a code in history that matched with the existing code. Replacing ...&quot;
+			EditedHistory = LibreplotConfig.Item(&quot;history&quot;)
+			EditedHistory(i) = &quot;&quot;
+			LibreplotConfig.ReplaceItem(&quot;history&quot;, EditedHistory)
+			Exit For
+		End If
+	Next
+	
+	FullHistory = CStr(LibreplotConfig.Item(&quot;max_history&quot;)) &amp; chr(10) &amp; &quot;##----LIBREPLOT-HISTORY-SEPARATOR----##&quot; &amp; chr(10)
+	FullHistory = FullHistory &amp; GraphicConfig.Item(&quot;pycode&quot;) &amp; chr(10)		
+	For i = 1 To LibreplotConfig.Item(&quot;num_history&quot;)
+		HistoryItem = LibreplotConfig.Item(&quot;history&quot;)(i) 
+		If HistoryItem &lt;&gt; &quot;&quot; Then
+			FullHistory = FullHistory &amp;  &quot;##----LIBREPLOT-HISTORY-SEPARATOR----##&quot; &amp; chr(10) &amp; HistoryItem &amp; chr(10)
+		End If
+	Next
+	WriteToFile(PathConfig.Item(&quot;history&quot;), FullHistory)
+End Sub
+
+
+
+
 
 </script:module>
