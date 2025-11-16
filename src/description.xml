@@ -3,13 +3,13 @@
     xmlns="http://openoffice.org/extensions/description/2006"
     xmlns:xlink="http://www.w3.org/1999/xlink">
  
-    <identifier value="org.broffice.libreplotmacro"/>
+    <identifier value="org.libroffice.libreplotmacro"/>
     
     <icon>
         <default xlink:href="icons/libreplot.png" />
     </icon>
     
-    <version value="0.1-dev"/>
+    <version value="0.5-dev"/>
 
     <registration>
         <simple-license  accept-by="admin" default-license-id="ID0" suppress-on-update="true" >

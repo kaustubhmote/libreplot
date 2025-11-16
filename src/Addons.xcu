@@ -5,5 +5,10 @@
     oor:name="Addons" 
     oor:package="org.openoffice.Office">
     <node oor:name="AddonUI">
+        <node oor:name="LibreplotShortcut" oor:op="fuse">
+            <prop oor:name="CommandURL" oor:type="xs:string">macro:///Libreplot.Libreplot_DialogHandler.Main</prop>
+            <prop oor:name="Context" oor:type="xs:string">com.sun.star.text.TextDocument</prop> <prop oor:name="Key" oor:type="xs:string">G</prop>
+            <prop oor:name="Modifiers" oor:type="xs:int">MOD1+MOD_CONTROL</prop>
+        </node>
     </node>
 </oor:component-data>
