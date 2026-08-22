@@ -79,8 +79,10 @@ Function GenPythonCode(ByVal Code As String) As String
 	Dim IfDef as String
 	Dim SitePackagesPath as String
 	Dim StatusPath as String
+	Dim MatplotlibrcPath as String
 
 	StatusPath = NormalizeURL(PathConfig.Item("status"))
+	MatplotlibrcPath = NormalizeURL(PathConfig.Item("matplotlibrc"))
 
 
 	DemarkationStart =  "# DO NOT CHANGE THE CODE ABOVE THIS LINE #" &amp; chr(10) &amp;_
@@ -103,6 +105,9 @@ Function GenPythonCode(ByVal Code As String) As String
     For Each Path in AllPaths
 	SitePackagesPaths = SitePackagesPaths &amp; "    sys.path.append('" &amp; Path &amp; "')" &amp; chr(10)
     Next Path
+
+	SitePackagesPaths = SitePackagesPaths &amp; "    import matplotlib" &amp; chr(10) &amp;_
+	                   "    matplotlib.rc_file('" &amp; MatplotlibrcPath &amp; "')" &amp; chr(10)
 
     SitePackagesPaths = SitePackagesPaths &amp; "    OUTPUT = '" &amp;  NormalizeURL(PathConfig.Item("tmp")) &amp; "output." &amp; GraphicConfig.Item("type") &amp; "'" &amp; chr(10)
 
