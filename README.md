@@ -1,6 +1,17 @@
-# LibrePlot
+# <img src="src/icons/libreplot.png" height="32" alt=""> LibrePlot
 
-LibrePlot is a LibreOffice extension for creating figures and animations with Python from inside Libreoffice. Here is a what it should look like:
+LibrePlot is a LibreOffice extension for creating figures and animations with Python from inside LibreOffice. It is heavily inspired by [TexMaths](https://github.com/sp1ritCS/TexMaths).
+
+[![Watch the 24-second LibrePlot demo](docs/libreplot-demo-poster.png)](docs/libreplot-demo.mp4)
+
+## Requirements
+
+LibrePlot works with non-sandboxed LibreOffice installations, including AppImages and distribution packages, such as those installed with APT or DNF. It does not work with sandboxed Snap or Flatpak installations.
+
+LibrePlot requires Python and the Python packages used by the submitted code. The default presets use Matplotlib. Animated GIF output also depends on the writer selected in the animation code.
+
+> [!WARNING]
+> LibrePlot executes arbitrary Python code with full system access. Use it with extreme caution, and run only code that you trust.
 
 ## What LibrePlot does
 
@@ -16,10 +27,6 @@ LibrePlot also provides:
 - control over the output size, position, resolution, and save command;
 - a LibreOffice toolbar in Writer and Impress;
 - the `Ctrl+G` shortcut on Linux and Windows, or `Cmd+G` on macOS.
-
-## Requirements
-
-LibrePlot requires LibreOffice, Python, and the Python packages used by the submitted code. The default presets use Matplotlib. Animated GIF output also depends on the writer selected in the animation code.
 
 LibrePlot stores its configuration and temporary files in the LibreOffice user directory under `Libreplot/`.
 

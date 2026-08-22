@@ -4,6 +4,10 @@ Record user-visible and maintenance changes here when they are committed.
 
 ## 0.8-dev
 
+### Added
+
+- Add a short LibrePlot demo video and clickable poster to the README.
+
 ### Fixed
 
 - Restore the Custom preset in the LibrePlot dialog.
