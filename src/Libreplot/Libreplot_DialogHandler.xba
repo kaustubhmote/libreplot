@@ -135,7 +135,7 @@ End Sub
 
 
 Sub ResetDialog()
-	LPDialog = PopulateDialog(LPDialog)
+	PopulateDialog()
 End Sub
 
 
