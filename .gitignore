@@ -1,2 +1,4 @@
-*oxt
-*oxt_temp/*
+
+__pycache__/
+.uv-cache/
+dist/
