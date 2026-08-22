@@ -88,7 +88,6 @@ Sub ReadDialog()
 	GraphicConfig.ReplaceItem("reset_position", LPDialog.GetControl("reset_position").State)
 	GraphicConfig.ReplaceItem("maintain_aspect", LPDialog.GetControl("maintain_aspect").State)
 	GraphicConfig.ReplaceItem("save_command", LPDialog.GetControl("save_command").Text)
-	GraphicConfig.ReplaceItem("created", "")
 	GraphicConfig.ReplaceItem("modified", "")
 
 	PathConfig.ReplaceItem("output", PathConfig.Item("tmp") &amp; "output." &amp; GraphicConfig.Item("type"))
