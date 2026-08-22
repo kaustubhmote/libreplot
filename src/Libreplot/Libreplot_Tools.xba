@@ -6,85 +6,85 @@ Global PathConfig As Variant
 
 
 Sub CreatePathConfig
-	GlobalScope.BasicLibraries.loadLibrary(&quot;ScriptForge&quot;)
-	PathConfig = CreateScriptService(&quot;Dictionary&quot;)
+	GlobalScope.BasicLibraries.loadLibrary("ScriptForge")
+	PathConfig = CreateScriptService("Dictionary")
 
-    Dim aService as Variant, oFileAccess as Variant	
-	aService = CreateUnoService(&quot;com.sun.star.util.PathSubstitution&quot;)
-	oFileAccess = CreateUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
-	PathConfig.add(&quot;base&quot;, CreatePath(aService.substituteVariables(&quot;$(user)&quot;, TRUE) &amp; &quot;/Libreplot/&quot;, &quot;folder&quot;))
-	
-	PathConfig.add(&quot;config&quot;, CreatePath(PathConfig.Item(&quot;base&quot;) &amp; &quot;config/&quot;, &quot;folder&quot;))
-	PathConfig.add(&quot;tmp&quot;, CreatePath(PathConfig.Item(&quot;base&quot;) &amp; &quot;tmp/&quot;, &quot;folder&quot;))
-	PathConfig.add(&quot;default_image&quot;, CreatePath(PathConfig.Item(&quot;config&quot;) &amp; &quot;default_image.txt&quot;, &quot;file&quot;))
-	PathConfig.add(&quot;default_animation&quot;, CreatePath(PathConfig.Item(&quot;config&quot;) &amp; &quot;default_animation.txt&quot;, &quot;file&quot;))
-	PathConfig.add(&quot;custom&quot;, CreatePath(PathConfig.Item(&quot;config&quot;) &amp; &quot;custom.txt&quot;, &quot;file&quot;))	
-	PathConfig.add(&quot;history&quot;, CreatePath(PathConfig.Item(&quot;config&quot;) &amp; &quot;history.txt&quot;, &quot;file&quot;))
-	PathConfig.add(&quot;pyexec&quot;, CreatePath(PathConfig.Item(&quot;config&quot;) &amp; &quot;pyexec.txt&quot;, &quot;file&quot;))
-	PathConfig.add(&quot;editor&quot;, CreatePath(PathConfig.Item(&quot;config&quot;) &amp; &quot;editor.txt&quot;, &quot;file&quot;))
-	PathConfig.add(&quot;matplotlibrc&quot;, CreatePath(PathConfig.Item(&quot;config&quot;) &amp; &quot;matplotlibrc.txt&quot;, &quot;file&quot;))
-	PathConfig.add(&quot;pythonfile&quot;, CreatePath(PathConfig.Item(&quot;tmp&quot;) &amp; &quot;libreplot_tempfile.py&quot;, &quot;file&quot;))
-	PathConfig.add(&quot;status&quot;, CreatePath(PathConfig.Item(&quot;tmp&quot;) &amp; &quot;libreplot_error.log&quot;, &quot;file&quot;))
-	PathConfig.add(&quot;output&quot;, &quot;&quot;)
+    Dim aService as Variant, oFileAccess as Variant
+	aService = CreateUnoService("com.sun.star.util.PathSubstitution")
+	oFileAccess = CreateUnoService("com.sun.star.ucb.SimpleFileAccess")
+	PathConfig.add("base", CreatePath(aService.substituteVariables("$(user)", TRUE) &amp; "/Libreplot/", "folder"))
+
+	PathConfig.add("config", CreatePath(PathConfig.Item("base") &amp; "config/", "folder"))
+	PathConfig.add("tmp", CreatePath(PathConfig.Item("base") &amp; "tmp/", "folder"))
+	PathConfig.add("default_image", CreatePath(PathConfig.Item("config") &amp; "default_image.txt", "file"))
+	PathConfig.add("default_animation", CreatePath(PathConfig.Item("config") &amp; "default_animation.txt", "file"))
+	PathConfig.add("custom", CreatePath(PathConfig.Item("config") &amp; "custom.txt", "file"))
+	PathConfig.add("history", CreatePath(PathConfig.Item("config") &amp; "history.txt", "file"))
+	PathConfig.add("pyexec", CreatePath(PathConfig.Item("config") &amp; "pyexec.txt", "file"))
+	PathConfig.add("editor", CreatePath(PathConfig.Item("config") &amp; "editor.txt", "file"))
+	PathConfig.add("matplotlibrc", CreatePath(PathConfig.Item("config") &amp; "matplotlibrc.txt", "file"))
+	PathConfig.add("pythonfile", CreatePath(PathConfig.Item("tmp") &amp; "libreplot_tempfile.py", "file"))
+	PathConfig.add("status", CreatePath(PathConfig.Item("tmp") &amp; "libreplot_error.log", "file"))
+	PathConfig.add("output", "")
 End Sub
 
 
 Sub CreateLibreplotConfig
-	GlobalScope.BasicLibraries.loadLibrary(&quot;ScriptForge&quot;)
-	LibreplotConfig = CreateScriptService(&quot;Dictionary&quot;)
-	
-	LibreplotConfig.add(&quot;pyexec&quot;, ReadFileContent(PathConfig.Item(&quot;pyexec&quot;)))
-	LibreplotConfig.add(&quot;editor&quot;, ReadFileContent(PathConfig.Item(&quot;editor&quot;)))
-	LibreplotConfig.add(&quot;matplotlibrc&quot;, PathConfig.Item(&quot;matplotlibrc&quot;))
-	LibreplotConfig.add(&quot;default_image&quot;, ReadFileContent(PathConfig.Item(&quot;default_image&quot;)))
-	LibreplotConfig.add(&quot;default_animation&quot;, ReadFileContent(PathConfig.Item(&quot;default_animation&quot;)))
-	LibreplotConfig.add(&quot;custom_code&quot;, ReadFileContent(PathConfig.Item(&quot;custom&quot;)))
-	LibreplotConfig.add(&quot;max_history&quot;, 100)
-	LibreplotConfig.add(&quot;num_history&quot;, 0)
-	
-	&apos;edit items in the configuration
-	history = ReadFileContent(PathConfig.Item(&quot;history&quot;))
-	If history = &quot;&quot; Then
-		history = LibreplotConfig.Item(&quot;max_history&quot;) &amp; chr(10) &amp; &quot;##----LIBREPLOT-HISTORY-SEPARATOR----##&quot;  &amp; chr(10)
-		history = SPLIT(history, &quot;##----LIBREPLOT-HISTORY-SEPARATOR----##&quot; &amp; chr(10))
-	Else
-		history = SPLIT(ReadFileContent(PathConfig.Item(&quot;history&quot;)), &quot;##----LIBREPLOT-HISTORY-SEPARATOR----##&quot; &amp; chr(10))
-	End If 
-	
-	&apos;Msgbox history
-	LibreplotConfig.add(&quot;history&quot;, history)
-	LibreplotConfig.ReplaceItem(&quot;max_history&quot;, CINT(history(0)))
-	
-	If UBound(history) &gt; 0 Then
-		LibreplotConfig.ReplaceItem(&quot;num_history&quot;, UBound(history))	
-	End If	
+	GlobalScope.BasicLibraries.loadLibrary("ScriptForge")
+	LibreplotConfig = CreateScriptService("Dictionary")
 
-	
+	LibreplotConfig.add("pyexec", ReadFileContent(PathConfig.Item("pyexec")))
+	LibreplotConfig.add("editor", ReadFileContent(PathConfig.Item("editor")))
+	LibreplotConfig.add("matplotlibrc", PathConfig.Item("matplotlibrc"))
+	LibreplotConfig.add("default_image", ReadFileContent(PathConfig.Item("default_image")))
+	LibreplotConfig.add("default_animation", ReadFileContent(PathConfig.Item("default_animation")))
+	LibreplotConfig.add("custom_code", ReadFileContent(PathConfig.Item("custom")))
+	LibreplotConfig.add("max_history", 100)
+	LibreplotConfig.add("num_history", 0)
+
+	'edit items in the configuration
+	history = ReadFileContent(PathConfig.Item("history"))
+	If history = "" Then
+		history = LibreplotConfig.Item("max_history") &amp; chr(10) &amp; "##----LIBREPLOT-HISTORY-SEPARATOR----##"  &amp; chr(10)
+		history = SPLIT(history, "##----LIBREPLOT-HISTORY-SEPARATOR----##" &amp; chr(10))
+	Else
+		history = SPLIT(ReadFileContent(PathConfig.Item("history")), "##----LIBREPLOT-HISTORY-SEPARATOR----##" &amp; chr(10))
+	End If
+
+	'Msgbox history
+	LibreplotConfig.add("history", history)
+	LibreplotConfig.ReplaceItem("max_history", CINT(history(0)))
+
+	If UBound(history) &gt; 0 Then
+		LibreplotConfig.ReplaceItem("num_history", UBound(history))
+	End If
+
+
 End Sub
 
 Sub CreateGraphicConfig
-	GlobalScope.BasicLibraries.loadLibrary(&quot;ScriptForge&quot;)
-	GraphicConfig = CreateScriptService(&quot;Dictionary&quot;)
-	
-	GraphicConfig.add(&quot;pycode&quot;, ReadFileContent(PathConfig.Item(&quot;default_image&quot;)))
-	GraphicConfig.add(&quot;type&quot;, &quot;png&quot;)
-	GraphicConfig.add(&quot;dpi&quot;, 100)
-	GraphicConfig.add(&quot;pyexec&quot;, LibreplotConfig.Item(&quot;pyexec&quot;))
-	GraphicConfig.add(&quot;xpos&quot;, &quot;7000&quot;)
-	GraphicConfig.add(&quot;ypos&quot;, &quot;4000&quot;)
-	GraphicConfig.add(&quot;height&quot;, 500)
-	GraphicConfig.add(&quot;width&quot;, 300)
-	GraphicConfig.add(&quot;set_height&quot;, False)
-	GraphicConfig.add(&quot;set_width&quot;, False)
-	GraphicConfig.add(&quot;reset_position&quot;, False)
-	GraphicConfig.add(&quot;maintain_aspect&quot;, True)
-	GraphicConfig.add(&quot;save_command&quot;, &quot;fig.savefig(OUTPUT, dpi=100, bbox_inches=&apos;tight&apos;, transparent=True)&quot;)
-	GraphicConfig.add(&quot;created&quot;, &quot; &quot;)
-	GraphicConfig.add(&quot;modified&quot;, &quot; &quot;)
-	GraphicConfig.add(&quot;edit_mode&quot;, False)
-	GraphicConfig.add(&quot;aspect&quot;, GraphicConfig.Item(&quot;width&quot;) / GraphicConfig.Item(&quot;height&quot;))
-	
-	PathConfig.ReplaceItem(&quot;output&quot;, PathConfig.Item(&quot;tmp&quot;) &amp; &quot;output.&quot; &amp; GraphicConfig.Item(&quot;type&quot;))
+	GlobalScope.BasicLibraries.loadLibrary("ScriptForge")
+	GraphicConfig = CreateScriptService("Dictionary")
+
+	GraphicConfig.add("pycode", ReadFileContent(PathConfig.Item("default_image")))
+	GraphicConfig.add("type", "png")
+	GraphicConfig.add("dpi", 100)
+	GraphicConfig.add("pyexec", LibreplotConfig.Item("pyexec"))
+	GraphicConfig.add("xpos", "7000")
+	GraphicConfig.add("ypos", "4000")
+	GraphicConfig.add("height", 500)
+	GraphicConfig.add("width", 300)
+	GraphicConfig.add("set_height", False)
+	GraphicConfig.add("set_width", False)
+	GraphicConfig.add("reset_position", False)
+	GraphicConfig.add("maintain_aspect", True)
+	GraphicConfig.add("save_command", "fig.savefig(OUTPUT, dpi=100, bbox_inches='tight', transparent=True)")
+	GraphicConfig.add("created", " ")
+	GraphicConfig.add("modified", " ")
+	GraphicConfig.add("edit_mode", False)
+	GraphicConfig.add("aspect", GraphicConfig.Item("width") / GraphicConfig.Item("height"))
+
+	PathConfig.ReplaceItem("output", PathConfig.Item("tmp") &amp; "output." &amp; GraphicConfig.Item("type"))
 
 End Sub
 
@@ -92,44 +92,44 @@ End Sub
 Sub EditGraphicConfig(Graphic As Variant)
 
 	Dim description as Variant
-	description = SPLIT(Graphic.Description, &quot;§&quot;)
+	description = SPLIT(Graphic.Description, "§")
 
-	GraphicConfig.ReplaceItem(&quot;pycode&quot;, description(0))
-	GraphicConfig.ReplaceItem(&quot;type&quot;, description(1))
-	GraphicConfig.ReplaceItem(&quot;dpi&quot;, description(2))
-	GraphicConfig.ReplaceItem(&quot;pyexec&quot;, description(3))
-	GraphicConfig.ReplaceItem(&quot;xpos&quot;, Graphic.Position.X)
-	GraphicConfig.ReplaceItem(&quot;ypos&quot;, Graphic.Position.Y)
-	GraphicConfig.ReplaceItem(&quot;height&quot;, Graphic.Size.Height)
-	GraphicConfig.ReplaceItem(&quot;width&quot;, Graphic.Size.Width)
-	GraphicConfig.ReplaceItem(&quot;set_height&quot;, False)
-	GraphicConfig.ReplaceItem(&quot;set_width&quot;, False)
-	GraphicConfig.ReplaceItem(&quot;reset_position&quot;, False)
-	GraphicConfig.ReplaceItem(&quot;maintain_aspect&quot;, True)
-	GraphicConfig.ReplaceItem(&quot;save_command&quot;, description(4))
-	GraphicConfig.ReplaceItem(&quot;created&quot;, description(5))
-	GraphicConfig.ReplaceItem(&quot;modified&quot;, description(6))
-	GraphicConfig.ReplaceItem(&quot;aspect&quot;, GraphicConfig.Item(&quot;width&quot;) / GraphicConfig.Item(&quot;height&quot;))
-	PathConfig.ReplaceItem(&quot;output&quot;, PathConfig.Item(&quot;tmp&quot;) &amp; &quot;output.&quot; &amp; GraphicConfig.Item(&quot;type&quot;))
+	GraphicConfig.ReplaceItem("pycode", description(0))
+	GraphicConfig.ReplaceItem("type", description(1))
+	GraphicConfig.ReplaceItem("dpi", description(2))
+	GraphicConfig.ReplaceItem("pyexec", description(3))
+	GraphicConfig.ReplaceItem("xpos", Graphic.Position.X)
+	GraphicConfig.ReplaceItem("ypos", Graphic.Position.Y)
+	GraphicConfig.ReplaceItem("height", Graphic.Size.Height)
+	GraphicConfig.ReplaceItem("width", Graphic.Size.Width)
+	GraphicConfig.ReplaceItem("set_height", False)
+	GraphicConfig.ReplaceItem("set_width", False)
+	GraphicConfig.ReplaceItem("reset_position", False)
+	GraphicConfig.ReplaceItem("maintain_aspect", True)
+	GraphicConfig.ReplaceItem("save_command", description(4))
+	GraphicConfig.ReplaceItem("created", description(5))
+	GraphicConfig.ReplaceItem("modified", description(6))
+	GraphicConfig.ReplaceItem("aspect", GraphicConfig.Item("width") / GraphicConfig.Item("height"))
+	PathConfig.ReplaceItem("output", PathConfig.Item("tmp") &amp; "output." &amp; GraphicConfig.Item("type"))
 
 End Sub
 
 Function CreatePath(fpath as String, ftype as String) as String
-	
-	oFileAccess = createUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
-    
-    If ftype = &quot;folder&quot; Then
-    	If Not oFileAccess.exists(fpath) Then MkDir(fpath)
+
+	oFileAccess = createUnoService("com.sun.star.ucb.SimpleFileAccess")
+
+    If ftype = "folder" Then
+	If Not oFileAccess.exists(fpath) Then MkDir(fpath)
     End If
-    
-    If ftype = &quot;file&quot; Then
+
+    If ftype = "file" Then
 	    If Not oFileAccess.Exists(fPath) Then
-        	oStream = oFileAccess.OpenFileWrite(fPath)
-        	oStream.CloseOutput()
-    	End If
+	oStream = oFileAccess.OpenFileWrite(fPath)
+	oStream.CloseOutput()
+	End If
     End If
-    
-    CreatePath = fpath    
+
+    CreatePath = fpath
 End Function
 
 
@@ -137,11 +137,11 @@ Function ImportGraphic(filepath as String) as Boolean
 	dim document as object
 	dim dispatcher as object
 	document = ThisComponent.CurrentController.Frame
-	dispatcher = createUnoService(&quot;com.sun.star.frame.DispatchHelper&quot;)
+	dispatcher = createUnoService("com.sun.star.frame.DispatchHelper")
 	dim args(1) as new com.sun.star.beans.PropertyValue
-	args(0).Name = &quot;FileName&quot;
-	args(0).Value = ConvertToURL(filepath)	
-    dispatcher.executeDispatch(document, &quot;.uno:InsertGraphic&quot;, &quot;&quot;, 0, args())
+	args(0).Name = "FileName"
+	args(0).Value = ConvertToURL(filepath)
+    dispatcher.executeDispatch(document, ".uno:InsertGraphic", "", 0, args())
 End Function
 
 
@@ -149,99 +149,99 @@ Function ImportGraphicViaDraw(filepath as String) as Boolean
 	dim document as object
 	dim dispatcher as object
 	document = ThisComponent.CurrentController.Frame
-	dispatcher = createUnoService(&quot;com.sun.star.frame.DispatchHelper&quot;)
+	dispatcher = createUnoService("com.sun.star.frame.DispatchHelper")
 	dim args(1) as new com.sun.star.beans.PropertyValue
-	args(0).Name = &quot;FileName&quot;
-	args(0).Value = ConvertToURL(filepath)	
-    dispatcher.executeDispatch(document, &quot;.uno:InsertGraphic&quot;, &quot;&quot;, 0, args())
+	args(0).Name = "FileName"
+	args(0).Value = ConvertToURL(filepath)
+    dispatcher.executeDispatch(document, ".uno:InsertGraphic", "", 0, args())
 End Function
 
 
 Function ImportGraphicIntoClipboard(cURL as String, sEqFormat as String, sEqDPI as String, sEqTransp as String) as Boolean
-	&apos;This function is lifted from the function in TexMaths that does the same thing
+	'This function is lifted from the function in TexMaths that does the same thing
 
-	&apos; Initialize return code to success
+	' Initialize return code to success
 	ImportGraphicIntoClipboard = TRUE
 
-	&apos; Import the graphic from URL into a new draw document
+	' Import the graphic from URL into a new draw document
 	Dim arg1(0) as New com.sun.star.beans.PropertyValue
 
 	Dim oDrawDoc as Variant, oDrawDocCtrl as Variant
-	arg1(0).Name = &quot;Hidden&quot;
+	arg1(0).Name = "Hidden"
 	arg1(0).Value = TRUE
 
-	oDrawDoc = StarDesktop.loadComponentFromURL( cURL, &quot;_blank&quot;, 0, arg1() )
+	oDrawDoc = StarDesktop.loadComponentFromURL( cURL, "_blank", 0, arg1() )
 	oDrawDocCtrl = oDrawDoc.getCurrentController()
-	
-	&apos; Get the draw page
+
+	' Get the draw page
 	Dim oDrawPage as Variant, oImportShape as Variant
 	oDrawPage = oDrawDoc.DrawPages(0)
-	
-	&apos; Get the shape
-    oImportShape = oDrawPage(0) 
+
+	' Get the shape
+    oImportShape = oDrawPage(0)
 
 	Dim oImageSize as Variant
 	Dim oShapeSize as Variant
-	oShapeSize = createUnoStruct(&quot;com.sun.star.awt.Size&quot;)
+	oShapeSize = createUnoStruct("com.sun.star.awt.Size")
 
-	&apos; If PNG format, scale the image obtained from the dvipng external program
-	If sEqFormat = &quot;png&quot; Or sEqFormat = &quot;gif&quot; Then
-	
-		If Editing = TRUE AND ResetSize = False Then 
+	' If PNG format, scale the image obtained from the dvipng external program
+	If sEqFormat = "png" Or sEqFormat = "gif" Then
+
+		If Editing = TRUE AND ResetSize = False Then
 			oShapeSize.Width = grWidth
 			oShapeSize.Height = grHeight
 			oImportShape.setSize(oShapeSize)
-		
+
 		Else
-		
-			&apos; Get actual image size, in pixels
+
+			' Get actual image size, in pixels
 			oImageSize = oImportShape.Graphic.SizePixel()
-		
-			&apos; Set image size
+
+			' Set image size
 			oShapeSize.Width = (oImageSize.Width * 35) * (72 / Val(sEqDPI))
 			oShapeSize.Height = (oImageSize.Height * 35) * (72 / Val(sEqDPI))
 			oImportShape.setSize(oShapeSize)
-		
+
 		End If
-	End If	
-	
-	&apos; Copy the image to clipboard and close the draw document
+	End If
+
+	' Copy the image to clipboard and close the draw document
 	oDrawDocCtrl.select(oImportShape)
 
 	Dim oDispatcher as Variant
 	Dim Array()
-	oDispatcher = createUnoService( &quot;com.sun.star.frame.DispatchHelper&quot; )
+	oDispatcher = createUnoService( "com.sun.star.frame.DispatchHelper" )
 
-	oDispatcher.executeDispatch( oDrawDocCtrl.Frame, &quot;.uno:Copy&quot;, &quot;&quot;, 0, Array() )
+	oDispatcher.executeDispatch( oDrawDocCtrl.Frame, ".uno:Copy", "", 0, Array() )
 	oDrawDoc.close(True)
 	oDrawDoc.dispose()
-	
+
 End Function
 
 Function ReadFileContent(filepath As String)
- 	Dim FileHandle As Integer, OneLine As String, Text as String
- 	
+	Dim FileHandle As Integer, OneLine As String, Text as String
+
 	FileHandle = FreeFile
 	Open filepath For Input As #FileHandle
 
-    Text = &quot;&quot;
+    Text = ""
 	Do While Not Eof(FileHandle)
 		Line Input #FileHandle, OneLine
-		If Text = &quot;&quot; Then
+		If Text = "" Then
 			Text = OneLine
 		Else
 			Text = Text &amp; chr(10) &amp; OneLine
 		Endif
 	Loop
-	Close #FileHandle	
+	Close #FileHandle
 	ReadFileContent = Text
 End Function
 
 Sub WriteToFile(filepath as String, Content as String)
 	Dim oFileAccess as Variant, oTextStream as Variant
-	oFileAccess = createUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
-	oTextStream  = createUnoService(&quot;com.sun.star.io.TextOutputStream&quot;)
-	
+	oFileAccess = createUnoService("com.sun.star.ucb.SimpleFileAccess")
+	oTextStream  = createUnoService("com.sun.star.io.TextOutputStream")
+
 	If oFileAccess.exists( filepath ) Then oFileAccess.kill( filepath )
     oTextStream.setOutputStream( oFileAccess.openFileWrite( filepath ) )
     oTextStream.writeString( Content )
@@ -252,16 +252,16 @@ End Sub
 
 Sub AppendToFile(filepath as String, Content as String)
 	Dim oFileAccess as Variant, oTextStream as Variant
-	oFileAccess = createUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
-	oTextStream  = createUnoService(&quot;com.sun.star.io.TextOutputStream&quot;)
-	
+	oFileAccess = createUnoService("com.sun.star.ucb.SimpleFileAccess")
+	oTextStream  = createUnoService("com.sun.star.io.TextOutputStream")
+
 	OriginalContent = ReadFileContent(filepath)
 	Content = OriginalContent &amp; chr(10) &amp; Content
-	
+
 	If oFileAccess.exists( filepath ) Then oFileAccess.kill( filepath )
     oTextStream.setOutputStream( oFileAccess.openFileWrite( filepath ) )
     oTextStream.writeString( content )
-    oTextStream.closeOutput()   
+    oTextStream.closeOutput()
 End Sub
 
 

@@ -6,65 +6,65 @@ Global oGraphic as Variant
 
 
 Function FourSpacedCode(ByVal Code As String) as String
-    &apos;Converts a python code into an indented code
-    &apos;which can be put inside a function 
+    'Converts a python code into an indented code
+    'which can be put inside a function
 
     SplitCode = Split(Code, chr(10))
     Length = UBound(SplitCode) - LBound(SplitCode)
-    
+
     SpacedCode = chr(10)
     For iCount = 0 To Length
-    	SpacedCode = SpacedCode &amp; &quot;    &quot; &amp; SplitCode(iCount) &amp; chr(10)
-    Next iCount	
-    
+	SpacedCode = SpacedCode &amp; "    " &amp; SplitCode(iCount) &amp; chr(10)
+    Next iCount
+
 	FourSpacedCode = SpacedCode
-	
+
 End Function
 
 
 Function ReadErrorStatus() As String
-	&apos;&apos;&apos;Read the error log file and return lines&apos;&apos;&apos;
-	
+	'''Read the error log file and return lines'''
+
     Dim Status as String
-	Status = ReadFileContent(PathConfig.Item(&quot;status&quot;))
+	Status = ReadFileContent(PathConfig.Item("status"))
 	ReadErrorStatus = Message
-	
+
 End Function
 
 
 Function GetSitePackagesPaths(ByVal sPyExecPath as String) as Variant
-	&apos;&apos;&apos;All SitePackages Paths that need to be correctly read&apos;&apos;&apos;
+	'''All SitePackages Paths that need to be correctly read'''
 
     Dim fileNumber as Integer
     Dim firstLine As String
     ReDim EditablePaths() as Variant
     Dim i As Integer
-    
-    &apos;build paths for the site-packages and dyn-lib directories
-	GlobalScope.BasicLibraries.LoadLibrary(&quot;ScriptForge&quot;)
+
+    'build paths for the site-packages and dyn-lib directories
+	GlobalScope.BasicLibraries.LoadLibrary("ScriptForge")
 	Dim fso As Object
-	Set fso = CreateScriptService(&quot;FileSystem&quot;)
-	PyPath = ConvertToURL(sPyExecPath) 
+	Set fso = CreateScriptService("FileSystem")
+	PyPath = ConvertToURL(sPyExecPath)
 	PyRoot = fso.GetParentFolderName(FSO.GetParentFolderName(PyPath))
-	PyName = fso.BuildPath(PyRoot, &quot;bin&quot;)
-	PyLibDir = fso.BuildPath(PyRoot, &quot;lib&quot;)
-	PyLibPyDir = fso.SubFolders(PyLibDir, &quot;python3.*&quot;)(0)
-    LibDynload = fso.BuildPath(PyLibPyDir, &quot;lib-dynload&quot;)
-    SitePack = fso.BuildPath(PyLibPyDir, &quot;site-packages&quot;)
-    EditablePathFiles = fso.Files(SitePack, &quot;*egg-link&quot;)
-    
-    &apos; add paths from the editable (.egg-link) packages
+	PyName = fso.BuildPath(PyRoot, "bin")
+	PyLibDir = fso.BuildPath(PyRoot, "lib")
+	PyLibPyDir = fso.SubFolders(PyLibDir, "python3.*")(0)
+    LibDynload = fso.BuildPath(PyLibPyDir, "lib-dynload")
+    SitePack = fso.BuildPath(PyLibPyDir, "site-packages")
+    EditablePathFiles = fso.Files(SitePack, "*egg-link")
+
+    ' add paths from the editable (.egg-link) packages
     ReDim AllPaths(Ubound(EditablePathFiles)+3) as Variant
 	AllPaths(0) = Right(PyLibPyDir, Len(PyLibPyDir)-7)
- 	AllPaths(1) = Right(LibDynload, Len(LibDynload)-7)
- 	AllPaths(2) = Right(SitePack, Len(SitePack)-7)
+	AllPaths(1) = Right(LibDynload, Len(LibDynload)-7)
+	AllPaths(2) = Right(SitePack, Len(SitePack)-7)
     For i = LBound(EditablePathFiles) To UBound(EditablePathFiles)
-    	fileNumber = FreeFile 	
-    	Open EditablePathFiles(i) For Input as #fileNumber
-    	Line Input #fileNumber, firstLine
+	fileNumber = FreeFile
+	Open EditablePathFiles(i) For Input as #fileNumber
+	Line Input #fileNumber, firstLine
     AllPaths(i+3) = firstLine
     Next i
- 
+
 	GetSitePackagesPaths = AllPaths
 
 End Function
@@ -79,268 +79,268 @@ Function GenPythonCode(ByVal Code As String) As String
 	Dim IfDef as String
 	Dim SitePackagesPath as String
 	Dim StatusPath as String
-	
-	StatusPath = NormalizeURL(PathConfig.Item(&quot;status&quot;))
-	
-	
-	DemarkationStart =  &quot;# DO NOT CHANGE THE CODE ABOVE THIS LINE #&quot; &amp; chr(10) &amp;_
-	                    &quot;#----USER DEFINED CODE STARTS HERE----#&quot; &amp; chr(10)
-	                    
-    DemarkationEnd = &quot;#-----USER DEFINED CODE ENDS HERE-----#&quot; &amp; chr(10) &amp;_
-                     &quot;# DO NOT CHANGE THE CODE BELOW THIS LINE #&quot; &amp; chr(10)      
-		
-	
-	NewCode = DemarkationStart &amp; chr(10) &amp; Code &amp; chr(10) &amp; chr(10) &amp; chr(10) &amp; DemarkationEnd &amp; chr(10) &amp; GraphicConfig.Item(&quot;save_command&quot;)
-	SpacedCode = FourSpacedCode(NewCode)	
-	
-	Header = &quot;# -*- coding: utf-8 -*-&quot; &amp; chr(10) &amp; chr(10)
-	
-	SitePackagesPaths    = &quot;    import sys&quot; &amp; chr(10) &amp;_
-	                       &quot;    sys.path = sys.path[:1]&quot; &amp; chr(10)
-	                       
-    AllPaths = GetSitePackagesPaths(GraphicConfig.Item(&quot;pyexec&quot;))
-    
+
+	StatusPath = NormalizeURL(PathConfig.Item("status"))
+
+
+	DemarkationStart =  "# DO NOT CHANGE THE CODE ABOVE THIS LINE #" &amp; chr(10) &amp;_
+	                    "#----USER DEFINED CODE STARTS HERE----#" &amp; chr(10)
+
+    DemarkationEnd = "#-----USER DEFINED CODE ENDS HERE-----#" &amp; chr(10) &amp;_
+                     "# DO NOT CHANGE THE CODE BELOW THIS LINE #" &amp; chr(10)
+
+
+	NewCode = DemarkationStart &amp; chr(10) &amp; Code &amp; chr(10) &amp; chr(10) &amp; chr(10) &amp; DemarkationEnd &amp; chr(10) &amp; GraphicConfig.Item("save_command")
+	SpacedCode = FourSpacedCode(NewCode)
+
+	Header = "# -*- coding: utf-8 -*-" &amp; chr(10) &amp; chr(10)
+
+	SitePackagesPaths    = "    import sys" &amp; chr(10) &amp;_
+	                       "    sys.path = sys.path[:1]" &amp; chr(10)
+
+    AllPaths = GetSitePackagesPaths(GraphicConfig.Item("pyexec"))
+
     For Each Path in AllPaths
-    	SitePackagesPaths = SitePackagesPaths &amp; &quot;    sys.path.append(&apos;&quot; &amp; Path &amp; &quot;&apos;)&quot; &amp; chr(10)
+	SitePackagesPaths = SitePackagesPaths &amp; "    sys.path.append('" &amp; Path &amp; "')" &amp; chr(10)
     Next Path
-    
-    SitePackagesPaths = SitePackagesPaths &amp; &quot;    OUTPUT = &apos;&quot; &amp;  NormalizeURL(PathConfig.Item(&quot;tmp&quot;)) &amp; &quot;output.&quot; &amp; GraphicConfig.Item(&quot;type&quot;) &amp; &quot;&apos;&quot; &amp; chr(10)
-	                       
-	&apos;Combine all code fragments                       
-	MainFunction = &quot;def main():&quot; &amp; chr(10) &amp; SitePackagesPaths &amp; SpacedCode &amp; chr(10) &amp; chr(10)
-	
-	IfDef = &quot;def run_and_log():&quot; &amp; chr(10) &amp;_
-	         &quot;    try:&quot; &amp; chr(10) &amp;_
-	         &quot;        main()&quot; &amp; chr(10) &amp;_
-	         &quot;        print(&apos;SUCCESS&apos;, file=open(&apos;&quot; &amp; StatusPath &amp; &quot;&apos;, &apos;w&apos;))&quot; &amp; chr(10) &amp;_
-	         &quot;    except Exception as e:&quot; &amp; chr(10) &amp;_
-	         &quot;        import sys&quot; &amp; chr(10) &amp;_
-	         &quot;        e = f&apos;&apos;&apos;{str(type(e))}: {str(e)}&quot; &amp; chr(10) &amp;_
-	         &quot;Executable: {sys.executable} )&quot; &amp; chr(10) &amp;_
-	         &quot;Path: {sys.path}&apos;&apos;&apos;&quot; &amp; chr(10) &amp; chr(10) &amp;_ 
-	         &quot;        print(e, file=open(&apos;&quot; &amp; StatusPath &amp; &quot;&apos;, &apos;w&apos;))&quot; &amp; chr(10) &amp; chr(10) &amp;_
-	         &quot;run_and_log()&quot;
-	
+
+    SitePackagesPaths = SitePackagesPaths &amp; "    OUTPUT = '" &amp;  NormalizeURL(PathConfig.Item("tmp")) &amp; "output." &amp; GraphicConfig.Item("type") &amp; "'" &amp; chr(10)
+
+	'Combine all code fragments
+	MainFunction = "def main():" &amp; chr(10) &amp; SitePackagesPaths &amp; SpacedCode &amp; chr(10) &amp; chr(10)
+
+	IfDef = "def run_and_log():" &amp; chr(10) &amp;_
+	         "    try:" &amp; chr(10) &amp;_
+	         "        main()" &amp; chr(10) &amp;_
+	         "        print('SUCCESS', file=open('" &amp; StatusPath &amp; "', 'w'))" &amp; chr(10) &amp;_
+	         "    except Exception as e:" &amp; chr(10) &amp;_
+	         "        import sys" &amp; chr(10) &amp;_
+	         "        e = f'''{str(type(e))}: {str(e)}" &amp; chr(10) &amp;_
+	         "Executable: {sys.executable} )" &amp; chr(10) &amp;_
+	         "Path: {sys.path}'''" &amp; chr(10) &amp; chr(10) &amp;_
+	         "        print(e, file=open('" &amp; StatusPath &amp; "', 'w'))" &amp; chr(10) &amp; chr(10) &amp;_
+	         "run_and_log()"
+
 	GenPythonCode = Header &amp; MainFunction &amp; Ifdef
-	
+
 End Function
 
 
 Sub MakeFiles()
-	&apos;This function makes a complete python file and 
-	&apos;writes it out to a temperory file in the tmp folder
+	'This function makes a complete python file and
+	'writes it out to a temperory file in the tmp folder
 	Dim PythonCode as String
 	Dim FileName as String
 
 	ReadDialog()
 
-    Filename = &quot;output.&quot; &amp; GraphicConfig.Item(&quot;type&quot;)			
-	PythonCode = GenPythonCode(GraphicConfig.Item(&quot;pycode&quot;))
-	                                      
-    &apos;make python file
-	WriteToFile(PathConfig.Item(&quot;pythonfile&quot;), PythonCode)
-	    
+    Filename = "output." &amp; GraphicConfig.Item("type")
+	PythonCode = GenPythonCode(GraphicConfig.Item("pycode"))
+
+    'make python file
+	WriteToFile(PathConfig.Item("pythonfile"), PythonCode)
+
 End Sub
 
 
 
 Sub ExecPython()
-    &apos;Execute Python Function 
-    
+    'Execute Python Function
+
 	Dim Status as String
 	Dim ErrorMsg  as String
 	Dim FileName as String
-		
-	
+
+
     MakeFiles()
 
-    &apos;Run the python script to generate the figure    
-	Shell(GraphicConfig.Item(&quot;pyexec&quot;), 2, NormalizeURL(PathConfig.Item(&quot;pythonfile&quot;)), TRUE)		
-	
-	
-	Status = ReadFileContent(PathConfig.Item(&quot;status&quot;))
-	
-	If  Status = &quot;SUCCESS&quot; Then
-		&apos;Msgbox &quot;Import &quot; &amp; PathConfig.Item(&quot;output&quot;) &amp; &quot;?&quot;
-		GetImage(PathConfig.Item(&quot;output&quot;))
+    'Run the python script to generate the figure
+	Shell(GraphicConfig.Item("pyexec"), 2, NormalizeURL(PathConfig.Item("pythonfile")), TRUE)
+
+
+	Status = ReadFileContent(PathConfig.Item("status"))
+
+	If  Status = "SUCCESS" Then
+		'Msgbox "Import " &amp; PathConfig.Item("output") &amp; "?"
+		GetImage(PathConfig.Item("output"))
 		LPDialog.endExecute()
-		
+
 	Else
-	   	LPDialog.endExecute()
-		ErrorMsg = &quot;The python code for generating the figure failed to execute properly&quot; &amp; chr(10) &amp;_
-	      		   &quot;The following error message was generated:&quot; &amp; chr(10) &amp; chr(10) &amp;_
+		LPDialog.endExecute()
+		ErrorMsg = "The python code for generating the figure failed to execute properly" &amp; chr(10) &amp;_
+			   "The following error message was generated:" &amp; chr(10) &amp; chr(10) &amp;_
 	               Status
-	               
-	    &apos;If GraphicConfig(&quot;edit_mode&quot;) = True Then
-	    		&apos;SetImageAttributes()
-	    &apos;End If
-	            
+
+	    'If GraphicConfig("edit_mode") = True Then
+			'SetImageAttributes()
+	    'End If
+
 		MsgBox(ErrorMsg)
-		
+
 	End If
-	
+
 End Sub
 
 
 
 Sub GetImage(filepath as String)
-    &apos;Get the Image and Paste into the Slide	
+    'Get the Image and Paste into the Slide
 
 	Dim oDoc as Variant, oDocCtrl as Variant, oDispatcher as Variant
-		
+
 	oDoc = ThisComponent
 	oDocCtrl = oDoc.getCurrentController()
-	oDispatcher = createUnoService(&quot;com.sun.star.frame.DispatchHelper&quot;)
-	
-	&apos; If editing mode is ON, first delete the current image
-	If GraphicConfig.Item(&quot;edit_mode&quot;) = True Then
-		oDispatcher.executeDispatch( oDocCtrl.Frame, &quot;.uno:Delete&quot;, &quot;&quot;, 0, Array())		
+	oDispatcher = createUnoService("com.sun.star.frame.DispatchHelper")
+
+	' If editing mode is ON, first delete the current image
+	If GraphicConfig.Item("edit_mode") = True Then
+		oDispatcher.executeDispatch( oDocCtrl.Frame, ".uno:Delete", "", 0, Array())
 	End If
-		
-	&apos; paste the image
+
+	' paste the image
 	ImportGraphic(filepath)
-	
-	&apos; Select (the just pasted) image
+
+	' Select (the just pasted) image
 	oGraphic = oDocCtrl.getSelection().getByIndex(0)
-	oGraphic.Name = &quot;Libreplot Graphic&quot;
-			
-	&apos; Set the position of the image
+	oGraphic.Name = "Libreplot Graphic"
+
+	' Set the position of the image
 	Dim oPosition as Variant
-	oPosition = createUnoStruct( &quot;com.sun.star.awt.Point&quot; ) 
-	
-	oPosition.X = GraphicConfig.Item(&quot;xpos&quot;)
-	oPosition.Y = GraphicConfig.Item(&quot;ypos&quot;)
+	oPosition = createUnoStruct( "com.sun.star.awt.Point" )
+
+	oPosition.X = GraphicConfig.Item("xpos")
+	oPosition.Y = GraphicConfig.Item("ypos")
 	oGraphic.setPosition(oPosition)
-	
-	
-	if GraphicConfig.Item(&quot;edit_mode&quot;) = True Then
-    	Dim oShapeSize as Variant
-		oShapeSize = createUnoStruct(&quot;com.sun.star.awt.Size&quot;)
-    	oShapeSize.Width = GraphicConfig.Item(&quot;width&quot;)	
-    	oShapeSize.Height = GraphicConfig.Item(&quot;height&quot;)
-    	oGraphic.setSize(oShapeSize)
-    End If	
+
+
+	if GraphicConfig.Item("edit_mode") = True Then
+	Dim oShapeSize as Variant
+		oShapeSize = createUnoStruct("com.sun.star.awt.Size")
+	oShapeSize.Width = GraphicConfig.Item("width")
+	oShapeSize.Height = GraphicConfig.Item("height")
+	oGraphic.setSize(oShapeSize)
+    End If
 
 
 
-	&apos; Set image attributes for further editing
+	' Set image attributes for further editing
 	SetGraphicAttributes(oGraphic)
 
-	&apos; The lines below allow undoing
-	oDispatcher.executeDispatch( oDocCtrl.Frame, &quot;.uno:Cut&quot;, &quot;&quot;, 0, Array())
-	oDispatcher.executeDispatch( oDocCtrl.Frame, &quot;.uno:Paste&quot;, &quot;&quot;, 0, Array())
-	
-	
+	' The lines below allow undoing
+	oDispatcher.executeDispatch( oDocCtrl.Frame, ".uno:Cut", "", 0, Array())
+	oDispatcher.executeDispatch( oDocCtrl.Frame, ".uno:Paste", "", 0, Array())
+
+
 	WriteHistory()
 
-	&apos; kill file access
-	&apos;Dim oFileAccess as Variant
-	&apos;oFileAccess = createUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)
-	&apos;If oFileAccess.exists( fURL ) Then oFileAccess.kill( fURL )
-	&apos;If oFileAccess.exists( cURL ) Then oFileAccess.kill( cURL )
-	&apos;If oFileAccess.exists( eURL ) Then oFileAccess.kill( eURL )
+	' kill file access
+	'Dim oFileAccess as Variant
+	'oFileAccess = createUnoService("com.sun.star.ucb.SimpleFileAccess")
+	'If oFileAccess.exists( fURL ) Then oFileAccess.kill( fURL )
+	'If oFileAccess.exists( cURL ) Then oFileAccess.kill( cURL )
+	'If oFileAccess.exists( eURL ) Then oFileAccess.kill( eURL )
 
 End Sub
 
 
-Sub SetGraphicAttributes(oShape as Variant)	
+Sub SetGraphicAttributes(oShape as Variant)
 
-	oShape.Title = &quot;Libreplot Graphic&quot;
-	If GraphicConfig.Item(&quot;edit_mode&quot;) = False Then
-		GraphicConfig.ReplaceItem(&quot;created&quot;, NOW)
-		GraphicConfig.ReplaceItem(&quot;modified&quot;, NOW)		
+	oShape.Title = "Libreplot Graphic"
+	If GraphicConfig.Item("edit_mode") = False Then
+		GraphicConfig.ReplaceItem("created", NOW)
+		GraphicConfig.ReplaceItem("modified", NOW)
 	Else
-		GraphicConfig.ReplaceItem(&quot;modified&quot;, NOW)
+		GraphicConfig.ReplaceItem("modified", NOW)
 	Endif
-	
-	oShape.Description = GraphicConfig.Item(&quot;pycode&quot;)        &amp; &quot;§&quot; &amp;_
-	                       GraphicConfig.Item(&quot;type&quot;)          &amp; &quot;§&quot; &amp;_
-	                       GraphicConfig.Item(&quot;dpi&quot;)           &amp; &quot;§&quot; &amp;_
-	                       GraphicConfig.Item(&quot;pyexec&quot;)        &amp; &quot;§&quot; &amp;_
-	                       GraphicConfig.Item(&quot;save_command&quot;)  &amp; &quot;§&quot; &amp;_
-	                       GraphicConfig.Item(&quot;created&quot;)       &amp; &quot;§&quot; &amp;_
-	                       GraphicConfig.Item(&quot;modified&quot;)
+
+	oShape.Description = GraphicConfig.Item("pycode")        &amp; "§" &amp;_
+	                       GraphicConfig.Item("type")          &amp; "§" &amp;_
+	                       GraphicConfig.Item("dpi")           &amp; "§" &amp;_
+	                       GraphicConfig.Item("pyexec")        &amp; "§" &amp;_
+	                       GraphicConfig.Item("save_command")  &amp; "§" &amp;_
+	                       GraphicConfig.Item("created")       &amp; "§" &amp;_
+	                       GraphicConfig.Item("modified")
 End Sub
 
 
 
 
 Sub OpenExternalEditor()
-	&apos;Opens the code in a external editor
+	'Opens the code in a external editor
     MakeFiles()
-    &apos;MsgBox NormalizeURL(PathConfig.Item(&quot;pythonfile&quot;))
-    
-    Shell(LibreplotConfig.Item(&quot;editor&quot;), 0,  NormalizeURL(PathConfig.Item(&quot;pythonfile&quot;)), TRUE)
+    'MsgBox NormalizeURL(PathConfig.Item("pythonfile"))
+
+    Shell(LibreplotConfig.Item("editor"), 0,  NormalizeURL(PathConfig.Item("pythonfile")), TRUE)
 
 End Sub
 
 Sub UpdateFromExternalEditor()
-	&apos;Populates the Libreplot dialog with code from the external python file
-	
+	'Populates the Libreplot dialog with code from the external python file
+
 	Dim ReadLines as Boolean
-	Readlines = False	   
-		   
-    Dim Code As String 
+	Readlines = False
+
+    Dim Code As String
 	Dim FileHandle As Integer, OneLine As String
 	FileHandle = FreeFile
-	Open NormalizeURL(PathConfig.Item(&quot;pythonfile&quot;)) For Input As #FileHandle
+	Open NormalizeURL(PathConfig.Item("pythonfile")) For Input As #FileHandle
 
-    Code = &quot;&quot;
+    Code = ""
 	Do While Not Eof(FileHandle)
 		Line Input #FileHandle, OneLine
-		
-			If OneLine = &quot;    #----USER DEFINED CODE STARTS HERE----#&quot; Then
+
+			If OneLine = "    #----USER DEFINED CODE STARTS HERE----#" Then
 				ReadLines = True
 			End If
-			
-			If OneLine = &quot;    #-----USER DEFINED CODE ENDS HERE-----#&quot; Then
+
+			If OneLine = "    #-----USER DEFINED CODE ENDS HERE-----#" Then
 				ReadLines = False
 			Endif
-        
+
             If Readlines = True Then
-                If OneLine &lt;&gt; &quot;    #----USER DEFINED CODE STARTS HERE----#&quot; Then
-					If Code = &quot;&quot; Then
-			    		Code = Right(Oneline, Len(OneLine)-4)
+                If OneLine &lt;&gt; "    #----USER DEFINED CODE STARTS HERE----#" Then
+					If Code = "" Then
+					Code = Right(Oneline, Len(OneLine)-4)
 					Else
 					    If Len(OneLine) &lt;= 4 Then
-					    	Code = Code &amp; chr(10) &amp; OneLine
+						Code = Code &amp; chr(10) &amp; OneLine
 					    Else
-			    			Code = Code &amp; chr(10) &amp; Right(Oneline, Len(OneLine)-4)
-			    		Endif
+						Code = Code &amp; chr(10) &amp; Right(Oneline, Len(OneLine)-4)
+					Endif
 				    End If
 			    End If
 			End If
 
-		Loop	
+		Loop
 	Close #FileHandle
-	
-	LPDialog.GetControl(&quot;pycode&quot;).setText(Code)
-	
+
+	LPDialog.GetControl("pycode").setText(Code)
+
 End Sub
 
 
 Sub WriteHistory
 	Dim FullHistory as String
-	
-	For i = 1 To LibreplotConfig.Item(&quot;num_history&quot;)
-		If GraphicConfig.Item(&quot;pycode&quot;) = LibreplotConfig.Item(&quot;history&quot;)(i) Then
-			Msgbox &quot;Found a code in history that matched with the existing code. Replacing ...&quot;
-			EditedHistory = LibreplotConfig.Item(&quot;history&quot;)
-			EditedHistory(i) = &quot;&quot;
-			LibreplotConfig.ReplaceItem(&quot;history&quot;, EditedHistory)
+
+	For i = 1 To LibreplotConfig.Item("num_history")
+		If GraphicConfig.Item("pycode") = LibreplotConfig.Item("history")(i) Then
+			Msgbox "Found a code in history that matched with the existing code. Replacing ..."
+			EditedHistory = LibreplotConfig.Item("history")
+			EditedHistory(i) = ""
+			LibreplotConfig.ReplaceItem("history", EditedHistory)
 			Exit For
 		End If
 	Next
-	
-	FullHistory = CStr(LibreplotConfig.Item(&quot;max_history&quot;)) &amp; chr(10) &amp; &quot;##----LIBREPLOT-HISTORY-SEPARATOR----##&quot; &amp; chr(10)
-	FullHistory = FullHistory &amp; GraphicConfig.Item(&quot;pycode&quot;) &amp; chr(10)		
-	For i = 1 To LibreplotConfig.Item(&quot;num_history&quot;)
-		HistoryItem = LibreplotConfig.Item(&quot;history&quot;)(i) 
-		If HistoryItem &lt;&gt; &quot;&quot; Then
-			FullHistory = FullHistory &amp;  &quot;##----LIBREPLOT-HISTORY-SEPARATOR----##&quot; &amp; chr(10) &amp; HistoryItem &amp; chr(10)
+
+	FullHistory = CStr(LibreplotConfig.Item("max_history")) &amp; chr(10) &amp; "##----LIBREPLOT-HISTORY-SEPARATOR----##" &amp; chr(10)
+	FullHistory = FullHistory &amp; GraphicConfig.Item("pycode") &amp; chr(10)
+	For i = 1 To LibreplotConfig.Item("num_history")
+		HistoryItem = LibreplotConfig.Item("history")(i)
+		If HistoryItem &lt;&gt; "" Then
+			FullHistory = FullHistory &amp;  "##----LIBREPLOT-HISTORY-SEPARATOR----##" &amp; chr(10) &amp; HistoryItem &amp; chr(10)
 		End If
 	Next
-	WriteToFile(PathConfig.Item(&quot;history&quot;), FullHistory)
+	WriteToFile(PathConfig.Item("history"), FullHistory)
 End Sub
 
 

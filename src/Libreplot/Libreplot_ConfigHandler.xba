@@ -8,19 +8,19 @@ Global ConfigEditorDialog as Object
 Sub StartConfigHandler
 
 	Dim oFileAccess as Object
-    oFileAccess = CreateUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)    
-    BasicLibraries.LoadLibrary(&quot;Tools&quot;)
-    ConfigDialog = LoadDialog(&quot;Libreplot&quot;, &quot;Libreplot_Configuration&quot;)
+    oFileAccess = CreateUnoService("com.sun.star.ucb.SimpleFileAccess")
+    BasicLibraries.LoadLibrary("Tools")
+    ConfigDialog = LoadDialog("Libreplot", "Libreplot_Configuration")
     ConfigDialog = PopulateConfigDialog(ConfigDialog)
-        
+
     ConfigDialog.execute()
-    
+
 End Sub
 
 
 Function PopulateConfigDialog( Dlg )
-	Dlg.GetControl(&quot;editor&quot;).setText(ReadFileContent(PathConfig.Item(&quot;editor&quot;)))
-	Dlg.GetControl(&quot;pyexec&quot;).setText(ReadFileContent(PathConfig.Item(&quot;pyexec&quot;)))	
+	Dlg.GetControl("editor").setText(ReadFileContent(PathConfig.Item("editor")))
+	Dlg.GetControl("pyexec").setText(ReadFileContent(PathConfig.Item("pyexec")))
 	PopulateConfigDialog = Dlg
 End Function
 
@@ -31,8 +31,8 @@ End Function
 
 
 Sub SaveConfig
-	WriteToFile(PathConfig.Item(&quot;editor&quot;), ConfigDialog.GetControl(&quot;editor&quot;).Text)
-	WriteToFile(PathConfig.Item(&quot;pyexec&quot;), ConfigDialog.GetControl(&quot;pyexec&quot;).Text)	
+	WriteToFile(PathConfig.Item("editor"), ConfigDialog.GetControl("editor").Text)
+	WriteToFile(PathConfig.Item("pyexec"), ConfigDialog.GetControl("pyexec").Text)
 	ConfigDialog.endExecute()
 End Sub
 
@@ -49,62 +49,62 @@ End Sub
 
 
 Sub ResetDefaults
-	WriteToFile(PathConfig.Item(&quot;default_image&quot;), DefaultMatplotlibImageCode())
-	WriteToFile(PathConfig.Item(&quot;default_animation&quot;), DefaultMatplotlibAnimationCode())
+	WriteToFile(PathConfig.Item("default_image"), DefaultMatplotlibImageCode())
+	WriteToFile(PathConfig.Item("default_animation"), DefaultMatplotlibAnimationCode())
 End Sub
 
 
 Sub StartConfigEditor_ImagePreamble
 	Dim oFileAccess as Object
-    oFileAccess = CreateUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)    
-    BasicLibraries.LoadLibrary(&quot;Tools&quot;)
-    ConfigEditorDialog = LoadDialog(&quot;Libreplot&quot;, &quot;Libreplot_ConfigEditor&quot;)    
-    ConfigEditorDialog.GetControl(&quot;edit_file&quot;).setText(&quot;Image Preamble&quot;)
-    ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;default_image&quot;)))
+    oFileAccess = CreateUnoService("com.sun.star.ucb.SimpleFileAccess")
+    BasicLibraries.LoadLibrary("Tools")
+    ConfigEditorDialog = LoadDialog("Libreplot", "Libreplot_ConfigEditor")
+    ConfigEditorDialog.GetControl("edit_file").setText("Image Preamble")
+    ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("default_image")))
     ConfigEditorDialog.execute()
 End Sub
 
 
 Sub StartConfigEditor_AnimationPreamble
 	Dim oFileAccess as Object
-    oFileAccess = CreateUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)    
-    BasicLibraries.LoadLibrary(&quot;Tools&quot;)
-    ConfigEditorDialog = LoadDialog(&quot;Libreplot&quot;, &quot;Libreplot_ConfigEditor&quot;)    
-    ConfigEditorDialog.GetControl(&quot;edit_file&quot;).setText(&quot;Animation Preamble&quot;)
-    ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;default_animation&quot;)))
+    oFileAccess = CreateUnoService("com.sun.star.ucb.SimpleFileAccess")
+    BasicLibraries.LoadLibrary("Tools")
+    ConfigEditorDialog = LoadDialog("Libreplot", "Libreplot_ConfigEditor")
+    ConfigEditorDialog.GetControl("edit_file").setText("Animation Preamble")
+    ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("default_animation")))
     ConfigEditorDialog.execute()
 End Sub
 
 
 Sub StartConfigEditor_CustomPreamble
 	Dim oFileAccess as Object
-    oFileAccess = CreateUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)    
-    BasicLibraries.LoadLibrary(&quot;Tools&quot;)
-    ConfigEditorDialog = LoadDialog(&quot;Libreplot&quot;, &quot;Libreplot_ConfigEditor&quot;)    
-    ConfigEditorDialog.GetControl(&quot;edit_file&quot;).setText(&quot;Custom Preamble&quot;)
-    ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;custom&quot;)))
+    oFileAccess = CreateUnoService("com.sun.star.ucb.SimpleFileAccess")
+    BasicLibraries.LoadLibrary("Tools")
+    ConfigEditorDialog = LoadDialog("Libreplot", "Libreplot_ConfigEditor")
+    ConfigEditorDialog.GetControl("edit_file").setText("Custom Preamble")
+    ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("custom")))
     ConfigEditorDialog.execute()
 End Sub
 
 
 Sub StartConfigEditor_History
 	Dim oFileAccess as Object
-    oFileAccess = CreateUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)    
-    BasicLibraries.LoadLibrary(&quot;Tools&quot;)
-    ConfigEditorDialog = LoadDialog(&quot;Libreplot&quot;, &quot;Libreplot_ConfigEditor&quot;)    
-    ConfigEditorDialog.GetControl(&quot;edit_file&quot;).setText(&quot;History&quot;)
-    ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;history&quot;)))
+    oFileAccess = CreateUnoService("com.sun.star.ucb.SimpleFileAccess")
+    BasicLibraries.LoadLibrary("Tools")
+    ConfigEditorDialog = LoadDialog("Libreplot", "Libreplot_ConfigEditor")
+    ConfigEditorDialog.GetControl("edit_file").setText("History")
+    ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("history")))
     ConfigEditorDialog.execute()
 End Sub
 
 
 Sub StartConfigEditor_Matplotlibrc
 	Dim oFileAccess as Object
-    oFileAccess = CreateUnoService(&quot;com.sun.star.ucb.SimpleFileAccess&quot;)    
-    BasicLibraries.LoadLibrary(&quot;Tools&quot;)
-    ConfigEditorDialog = LoadDialog(&quot;Libreplot&quot;, &quot;Libreplot_ConfigEditor&quot;)    
-    ConfigEditorDialog.GetControl(&quot;edit_file&quot;).setText(&quot;Matplotlibrc&quot;)
-    ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;matplotlibrc&quot;)))
+    oFileAccess = CreateUnoService("com.sun.star.ucb.SimpleFileAccess")
+    BasicLibraries.LoadLibrary("Tools")
+    ConfigEditorDialog = LoadDialog("Libreplot", "Libreplot_ConfigEditor")
+    ConfigEditorDialog.GetControl("edit_file").setText("Matplotlibrc")
+    ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("matplotlibrc")))
     ConfigEditorDialog.execute()
 End Sub
 
@@ -113,27 +113,27 @@ End Sub
 
 Sub SaveConfigEditor
 
-	filename = ConfigEditorDialog.GetControl(&quot;edit_file&quot;).Text
-	toWrite =  ConfigEditorDialog.GetControl(&quot;config_edit&quot;).Text
-	&apos;Msgbox toWrite
+	filename = ConfigEditorDialog.GetControl("edit_file").Text
+	toWrite =  ConfigEditorDialog.GetControl("config_edit").Text
+	'Msgbox toWrite
 
-	If filename = &quot;Matplotlibrc&quot; Then
-		WriteToFile(PathConfig.Item(&quot;matplotlibrc&quot;), toWrite)
+	If filename = "Matplotlibrc" Then
+		WriteToFile(PathConfig.Item("matplotlibrc"), toWrite)
 	End If
-	If filename = &quot;History&quot; Then
-		WriteToFile(PathConfig.Item(&quot;history&quot;), toWrite)
+	If filename = "History" Then
+		WriteToFile(PathConfig.Item("history"), toWrite)
 	End If
-	If filename = &quot;Custom Preamble&quot; Then
-		WriteToFile(PathConfig.Item(&quot;custom&quot;), toWrite)
+	If filename = "Custom Preamble" Then
+		WriteToFile(PathConfig.Item("custom"), toWrite)
 	End if
-	If filename = &quot;Animation Preamble&quot; Then
-		WriteToFile(PathConfig.Item(&quot;default_animation&quot;), toWrite)
+	If filename = "Animation Preamble" Then
+		WriteToFile(PathConfig.Item("default_animation"), toWrite)
 	End If
-	If filename = &quot;Image Preamble&quot; Then
-		WriteToFile(PathConfig.Item(&quot;default_image&quot;), toWrite)
+	If filename = "Image Preamble" Then
+		WriteToFile(PathConfig.Item("default_image"), toWrite)
 	End If
 
-	MsgBox &quot;Configuration for &quot; &amp; filename &amp; &quot; saved.&quot;
+	MsgBox "Configuration for " &amp; filename &amp; " saved."
 	CloseEditorWithoutSaving()
 
 End Sub
@@ -141,19 +141,19 @@ End Sub
 
 Sub ResetConfigEditor
 
-	filename = ConfigEditorDialog.GetControl(&quot;edit_file&quot;).Text
+	filename = ConfigEditorDialog.GetControl("edit_file").Text
 
-	&apos;If filename = &quot;Matplotlibrc&quot; Then
-    &apos;	ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;matplotlibrc&quot;)))
-	&apos;Else If filename = &quot;History&quot; Then
-   	&apos;	ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;history&quot;)))
-	&apos;Else If filename = &quot;Custom Preamble&quot; Then
-    &apos;	ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;custom&quot;)))
-	&apos;Else If filename = &quot;Animation Preamble&quot; Then
-	&apos;    ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;default_animation&quot;)))
-	&apos;Else If filename = &quot;Image Preamble&quot; Then
-    &apos;	ConfigEditorDialog.GetControl(&quot;config_edit&quot;).setText(ReadFileContent(PathConfig.Item(&quot;default_image&quot;)))
-	&apos;End If
+	'If filename = "Matplotlibrc" Then
+    '	ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("matplotlibrc")))
+	'Else If filename = "History" Then
+	'	ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("history")))
+	'Else If filename = "Custom Preamble" Then
+    '	ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("custom")))
+	'Else If filename = "Animation Preamble" Then
+	'    ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("default_animation")))
+	'Else If filename = "Image Preamble" Then
+    '	ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("default_image")))
+	'End If
 
 End Sub
 
@@ -162,26 +162,26 @@ End Sub
 
 
 Function DefaultMatplotlibImageCode
-    DefaultMatplotlibImageCode =  &quot;&quot; &amp;_
-    &quot;import matplotlib.pyplot as plt&quot; &amp; chr(10) &amp;_  
-    &quot;fig, ax = plt.subplots(figsize=(5, 3), layout=&apos;constrained&apos;)&quot; &amp; chr(10)
+    DefaultMatplotlibImageCode =  "" &amp;_
+    "import matplotlib.pyplot as plt" &amp; chr(10) &amp;_
+    "fig, ax = plt.subplots(figsize=(5, 3), layout='constrained')" &amp; chr(10)
 End Function
 
 
 Function DefaultMatplotlibAnimationCode
-    DefaultMatplotlibAnimationCode = &quot;&quot; &amp;_ 
-    &quot;import numpy as np&quot; &amp; chr(10) &amp;_
- 	&quot;import matplotlib.pyplot as plt&quot; &amp; chr(10) &amp;_
-	&quot;import matplotlib.animation as animation&quot; &amp; chr(10) &amp; chr(10) &amp;_
-	&quot;fig, ax = plt.subplots(figsize=(5, 3), layout=&apos;constrained&apos;)&quot; &amp; chr(10)  &amp; chr(10) &amp;_
-	&quot;data, = ax.plot([], [], &apos;o&apos;)&quot; &amp; chr(10) &amp;_
-	&quot;ax.set_xlim(-1, 10)&quot; &amp; chr(10) &amp;_
-	&quot;ax.set_ylim(-1, 10)&quot; &amp; chr(10)  &amp; chr(10) &amp;_
-	&quot;def animate(i):&quot; &amp; chr(10) &amp;_
-    &quot;    data.set_data([i], [i])&quot; &amp; chr(10) &amp;_
-	&quot;    return [data]&quot; &amp; chr(10)  &amp; chr(10) &amp;_
-	&quot;ani = animation.FuncAnimation(fig, animate, range(10), blit=True, interval=1000, repeat=True)&quot; &amp; chr(10) &amp;_
-	&quot;gif_writer = animation.FFMpegWriter(fps=1)&quot; &amp; chr(10)
+    DefaultMatplotlibAnimationCode = "" &amp;_
+    "import numpy as np" &amp; chr(10) &amp;_
+	"import matplotlib.pyplot as plt" &amp; chr(10) &amp;_
+	"import matplotlib.animation as animation" &amp; chr(10) &amp; chr(10) &amp;_
+	"fig, ax = plt.subplots(figsize=(5, 3), layout='constrained')" &amp; chr(10)  &amp; chr(10) &amp;_
+	"data, = ax.plot([], [], 'o')" &amp; chr(10) &amp;_
+	"ax.set_xlim(-1, 10)" &amp; chr(10) &amp;_
+	"ax.set_ylim(-1, 10)" &amp; chr(10)  &amp; chr(10) &amp;_
+	"def animate(i):" &amp; chr(10) &amp;_
+    "    data.set_data([i], [i])" &amp; chr(10) &amp;_
+	"    return [data]" &amp; chr(10)  &amp; chr(10) &amp;_
+	"ani = animation.FuncAnimation(fig, animate, range(10), blit=True, interval=1000, repeat=True)" &amp; chr(10) &amp;_
+	"gif_writer = animation.FFMpegWriter(fps=1)" &amp; chr(10)
 End Function
 
 

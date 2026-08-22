@@ -4,251 +4,251 @@
 
 Global LPDialog as Object
 Global CurrentHistoryNum as Integer
- 
+
 
 Sub Main
 	CreatePathConfig()
 	CreateLibreplotConfig()
-	CreateGraphicConfig()	
+	CreateGraphicConfig()
 	StartDialog()
 End Sub
 
 
 Sub StartDialog()
-	&apos;&apos;&apos;Controls the start of Libreplot GUI&apos;&apos;&apos;
+	'''Controls the start of Libreplot GUI'''
 
 	Dim SelType as String
 	Dim oDoc as Variant, oDocCtrl as Variant
 	Dim CurrentHistoryNum as Integer
-	
-		
+
+
 	oDoc = ThisComponent
-	oDocCtrl = oDoc.getCurrentController()	
+	oDocCtrl = oDoc.getCurrentController()
 	SelType = CheckSelectionType( oDocCtrl )
 
-    BasicLibraries.LoadLibrary(&quot;Tools&quot;)
-    LPDialog = LoadDialog(&quot;Libreplot&quot;, &quot;Libreplot_GUI&quot;)
-    
-	If SelType = &quot;Libreplot Graphic&quot; Then &apos;you must be editing a previously generated image
-		GraphicConfig.ReplaceItem(&quot;edit_mode&quot;, True)
-		EditGraphicConfig(oGraphic)		
+    BasicLibraries.LoadLibrary("Tools")
+    LPDialog = LoadDialog("Libreplot", "Libreplot_GUI")
+
+	If SelType = "Libreplot Graphic" Then 'you must be editing a previously generated image
+		GraphicConfig.ReplaceItem("edit_mode", True)
+		EditGraphicConfig(oGraphic)
 	End If
-	
+
 	CurrentHistoryNum = 0
-		
-	PopulateDialog()	
+
+	PopulateDialog()
     LPDialog.Execute()
-    
+
 End Sub
 
 
 Function CheckSelectionType( oDocCtrl )
-	&apos;Is the selected object a Libreplor Graphic
+	'Is the selected object a Libreplor Graphic
 	On Error Goto ErrorHandler
-	
+
 	oGraphic = oDocCtrl.getSelection().getByIndex(0)
-	
-	If oGraphic.Title = &quot;Libreplot Graphic&quot; Then	
-		CheckSelectionType = &quot;Libreplot Graphic&quot;
-		Exit Function  	
-		
-	Else
-		CheckSelectionType = &quot;&quot;
-		Exit Function  	
-   	EndIf
-   	
-   	ErrorHandler:
-		CheckSelectionType = &quot;&quot;
+
+	If oGraphic.Title = "Libreplot Graphic" Then
+		CheckSelectionType = "Libreplot Graphic"
 		Exit Function
-   		
+
+	Else
+		CheckSelectionType = ""
+		Exit Function
+	EndIf
+
+	ErrorHandler:
+		CheckSelectionType = ""
+		Exit Function
+
 End Function
 
 
 Sub ReadDialog()
-	GraphicConfig.ReplaceItem(&quot;pycode&quot;, LPDialog.GetControl(&quot;pycode&quot;).Text)
-	GraphicConfig.ReplaceItem(&quot;type&quot;, LPDialog.GetControl(&quot;filetype&quot;).Text)
-	GraphicConfig.ReplaceItem(&quot;dpi&quot;, LPDialog.GetControl(&quot;dpi&quot;).Text)
-	GraphicConfig.ReplaceItem(&quot;pyexec&quot;, LPDialog.GetControl(&quot;pyexec&quot;).Text)
-	GraphicConfig.ReplaceItem(&quot;xpos&quot;, LPDialog.GetControl(&quot;figxpos&quot;).Text)
-	GraphicConfig.ReplaceItem(&quot;ypos&quot;, LPDialog.GetControl(&quot;figypos&quot;).Text)
-	
-	If GraphicConfig.Item(&quot;edit_mode&quot;) = True Then
-		If LPDialog.GetControl(&quot;height&quot;).Text &lt;&gt; &quot;Auto&quot; Then
-			GraphicConfig.ReplaceItem(&quot;height&quot;, LPDialog.GetControl(&quot;height&quot;).Text)
+	GraphicConfig.ReplaceItem("pycode", LPDialog.GetControl("pycode").Text)
+	GraphicConfig.ReplaceItem("type", LPDialog.GetControl("filetype").Text)
+	GraphicConfig.ReplaceItem("dpi", LPDialog.GetControl("dpi").Text)
+	GraphicConfig.ReplaceItem("pyexec", LPDialog.GetControl("pyexec").Text)
+	GraphicConfig.ReplaceItem("xpos", LPDialog.GetControl("figxpos").Text)
+	GraphicConfig.ReplaceItem("ypos", LPDialog.GetControl("figypos").Text)
+
+	If GraphicConfig.Item("edit_mode") = True Then
+		If LPDialog.GetControl("height").Text &lt;&gt; "Auto" Then
+			GraphicConfig.ReplaceItem("height", LPDialog.GetControl("height").Text)
 		Else
-			GraphicConfig.ReplaceItem(&quot;height&quot;, CInt(CDbl(LPDialog.GetControl(&quot;width&quot;).Text) / GraphicConfig.Item(&quot;aspect&quot;)))
+			GraphicConfig.ReplaceItem("height", CInt(CDbl(LPDialog.GetControl("width").Text) / GraphicConfig.Item("aspect")))
 		End If
-		If LPDialog.GetControl(&quot;width&quot;).Text &lt;&gt; &quot;Auto&quot; Then	
-			GraphicConfig.ReplaceItem(&quot;width&quot;, LPDialog.GetControl(&quot;width&quot;).Text)
+		If LPDialog.GetControl("width").Text &lt;&gt; "Auto" Then
+			GraphicConfig.ReplaceItem("width", LPDialog.GetControl("width").Text)
 		Else
-			GraphicConfig.ReplaceItem(&quot;width&quot;,  CInt(CDbl(LPDialog.GetControl(&quot;height&quot;).Text) * GraphicConfig.Item(&quot;aspect&quot;)))
+			GraphicConfig.ReplaceItem("width",  CInt(CDbl(LPDialog.GetControl("height").Text) * GraphicConfig.Item("aspect")))
 		End If
 	End If
-	
-	GraphicConfig.ReplaceItem(&quot;reset_position&quot;, LPDialog.GetControl(&quot;reset_position&quot;).State)
-	GraphicConfig.ReplaceItem(&quot;maintain_aspect&quot;, LPDialog.GetControl(&quot;maintain_aspect&quot;).State)
-	GraphicConfig.ReplaceItem(&quot;save_command&quot;, LPDialog.GetControl(&quot;save_command&quot;).Text)
-	GraphicConfig.ReplaceItem(&quot;created&quot;, &quot;&quot;)
-	GraphicConfig.ReplaceItem(&quot;modified&quot;, &quot;&quot;)
-	
-	PathConfig.ReplaceItem(&quot;output&quot;, PathConfig.Item(&quot;tmp&quot;) &amp; &quot;output.&quot; &amp; GraphicConfig.Item(&quot;type&quot;))
+
+	GraphicConfig.ReplaceItem("reset_position", LPDialog.GetControl("reset_position").State)
+	GraphicConfig.ReplaceItem("maintain_aspect", LPDialog.GetControl("maintain_aspect").State)
+	GraphicConfig.ReplaceItem("save_command", LPDialog.GetControl("save_command").Text)
+	GraphicConfig.ReplaceItem("created", "")
+	GraphicConfig.ReplaceItem("modified", "")
+
+	PathConfig.ReplaceItem("output", PathConfig.Item("tmp") &amp; "output." &amp; GraphicConfig.Item("type"))
 End Sub
 
 
 Sub PopulateDialog()
-	LPDialog.GetControl(&quot;pycode&quot;).setText(GraphicConfig.Item(&quot;pycode&quot;))
-	LPDialog.GetControl(&quot;filetype&quot;).setText(GraphicConfig.Item(&quot;type&quot;))
-	LPDialog.GetControl(&quot;dpi&quot;).setText(GraphicConfig.Item(&quot;dpi&quot;))
-	LPDialog.GetControl(&quot;pyexec&quot;).setText(GraphicConfig.Item(&quot;pyexec&quot;))
-	LPDialog.GetControl(&quot;figxpos&quot;).setText(GraphicConfig.Item(&quot;xpos&quot;))
-	LPDialog.GetControl(&quot;figypos&quot;).setText(GraphicConfig.Item(&quot;ypos&quot;))
-	
-	If GraphicConfig.Item(&quot;edit_mode&quot;) = True Then
-		LPDialog.GetControl(&quot;height&quot;).setText(GraphicConfig.Item(&quot;height&quot;))
-		LPDialog.GetControl(&quot;width&quot;).setText(GraphicConfig.Item(&quot;width&quot;))
-		LPDialog.GetControl(&quot;set_height&quot;).setState(GraphicConfig.Item(&quot;height&quot;))
-		LPDialog.GetControl(&quot;set_width&quot;).setState(GraphicConfig.Item(&quot;width&quot;))
-		&apos;MsgBox LPDialog.GetControl(&quot;maintain_aspect&quot;).State
-		LPDialog.GetControl(&quot;maintain_aspect&quot;).setState(False)
-		&apos;MsgBox LPDialog.GetControl(&quot;maintain_aspect&quot;).State
-	Else
-		LPDialog.GetControl(&quot;height&quot;).setText(&quot;Auto&quot;)
-		LPDialog.GetControl(&quot;width&quot;).setText(&quot;Auto&quot;)
-		LPDialog.GetControl(&quot;height&quot;).enable = False 
-		LPDialog.GetControl(&quot;width&quot;).enable = False
-		LPDialog.GetControl(&quot;height&quot;).enable = False 
-		LPDialog.GetControl(&quot;height&quot;).enable = False 	
-		LPDialog.GetControl(&quot;set_height&quot;).enable = False
-		LPDialog.GetControl(&quot;set_width&quot;).enable = False
-	    LPDialog.GetControl(&quot;maintain_aspect&quot;).State = True
-	    LPDialog.GetControl(&quot;maintain_aspect&quot;).Enable = False	    	
-	End If
-	
+	LPDialog.GetControl("pycode").setText(GraphicConfig.Item("pycode"))
+	LPDialog.GetControl("filetype").setText(GraphicConfig.Item("type"))
+	LPDialog.GetControl("dpi").setText(GraphicConfig.Item("dpi"))
+	LPDialog.GetControl("pyexec").setText(GraphicConfig.Item("pyexec"))
+	LPDialog.GetControl("figxpos").setText(GraphicConfig.Item("xpos"))
+	LPDialog.GetControl("figypos").setText(GraphicConfig.Item("ypos"))
 
-	LPDialog.GetControl(&quot;reset_position&quot;).setState(GraphicConfig.Item(&quot;reset_position&quot;))
-	LPDialog.GetControl(&quot;save_command&quot;).setText(GraphicConfig.Item(&quot;save_command&quot;))	
-	&apos;Msgbox CurrentHistoryNum
-	LPDialog.GetControl(&quot;history_position&quot;).setText(CurrentHistoryNum)
-	LPDialog.GetControl(&quot;max_history&quot;).setText(&quot;/&quot; &amp; LibreplotConfig.Item(&quot;num_history&quot;))
-	
+	If GraphicConfig.Item("edit_mode") = True Then
+		LPDialog.GetControl("height").setText(GraphicConfig.Item("height"))
+		LPDialog.GetControl("width").setText(GraphicConfig.Item("width"))
+		LPDialog.GetControl("set_height").setState(GraphicConfig.Item("height"))
+		LPDialog.GetControl("set_width").setState(GraphicConfig.Item("width"))
+		'MsgBox LPDialog.GetControl("maintain_aspect").State
+		LPDialog.GetControl("maintain_aspect").setState(False)
+		'MsgBox LPDialog.GetControl("maintain_aspect").State
+	Else
+		LPDialog.GetControl("height").setText("Auto")
+		LPDialog.GetControl("width").setText("Auto")
+		LPDialog.GetControl("height").enable = False
+		LPDialog.GetControl("width").enable = False
+		LPDialog.GetControl("height").enable = False
+		LPDialog.GetControl("height").enable = False
+		LPDialog.GetControl("set_height").enable = False
+		LPDialog.GetControl("set_width").enable = False
+	    LPDialog.GetControl("maintain_aspect").State = True
+	    LPDialog.GetControl("maintain_aspect").Enable = False
+	End If
+
+
+	LPDialog.GetControl("reset_position").setState(GraphicConfig.Item("reset_position"))
+	LPDialog.GetControl("save_command").setText(GraphicConfig.Item("save_command"))
+	'Msgbox CurrentHistoryNum
+	LPDialog.GetControl("history_position").setText(CurrentHistoryNum)
+	LPDialog.GetControl("max_history").setText("/" &amp; LibreplotConfig.Item("num_history"))
+
 End Sub
 
 
 Sub ResetDialog()
-	LPDialog = PopulateDialog(LPDialog)	
+	LPDialog = PopulateDialog(LPDialog)
 End Sub
 
 
 Sub SetAnimationModeDefaults()
-    LPDialog.GetControl(&quot;pycode&quot;).setText(LibreplotConfig.Item(&quot;default_animation&quot;)  )
-    LPDialog.GetControl(&quot;filetype&quot;).setText(&quot;gif&quot;)
-    LPDialog.GetControl(&quot;save_command&quot;).setText(&quot;ani.save(OUTPUT, writer=gif_writer)&quot;)
-    LPDialog.GetControl(&quot;history_position&quot;).setText(0)
+    LPDialog.GetControl("pycode").setText(LibreplotConfig.Item("default_animation")  )
+    LPDialog.GetControl("filetype").setText("gif")
+    LPDialog.GetControl("save_command").setText("ani.save(OUTPUT, writer=gif_writer)")
+    LPDialog.GetControl("history_position").setText(0)
 End Sub
 
 
 Sub SetImageModeDefaults()
-    LPDialog.GetControl(&quot;pycode&quot;).setText(LibreplotConfig.Item(&quot;default_image&quot;)  )
-    LPDialog.GetControl(&quot;filetype&quot;).setText(&quot;png&quot;)
-    LPDialog.GetControl(&quot;save_command&quot;).setText(&quot;fig.savefig(OUTPUT, dpi=100, bbox_inches=&apos;tight&apos;, transparent=True)&quot;)
-    LPDialog.GetControl(&quot;history_position&quot;).setText(0)
-    
+    LPDialog.GetControl("pycode").setText(LibreplotConfig.Item("default_image")  )
+    LPDialog.GetControl("filetype").setText("png")
+    LPDialog.GetControl("save_command").setText("fig.savefig(OUTPUT, dpi=100, bbox_inches='tight', transparent=True)")
+    LPDialog.GetControl("history_position").setText(0)
+
 End Sub
 
 
 Sub SetCustomModeDefaults()
-    LPDialog.GetControl(&quot;pycode&quot;).setText(LibreplotConfig.Item(&quot;custom&quot;)  )
-    LPDialog.GetControl(&quot;filetype&quot;).setText(&quot;png&quot;)
-    LPDialog.GetControl(&quot;save_command&quot;).setText(&quot;fig.savefig(OUTPUT, dpi=100, bbox_inches=&apos;tight&apos;, transparent=True)&quot;)
-    LPDialog.GetControl(&quot;history_position&quot;).setText(0)
+    LPDialog.GetControl("pycode").setText(LibreplotConfig.Item("custom")  )
+    LPDialog.GetControl("filetype").setText("png")
+    LPDialog.GetControl("save_command").setText("fig.savefig(OUTPUT, dpi=100, bbox_inches='tight', transparent=True)")
+    LPDialog.GetControl("history_position").setText(0)
 End Sub
 
 
 
 Sub useFixedAspect()
-		If LPDialog.GetControl(&quot;maintain_aspect&quot;).State = 1 Then 
-	    	LPDialog.GetControl(&quot;height&quot;).Enable = True
-	    	LPDialog.GetControl(&quot;height&quot;).setText(GraphicConfig.Item(&quot;height&quot;))
-			LPDialog.GetControl(&quot;set_height&quot;).State = 1
-			LPDialog.GetControl(&quot;set_width&quot;).State = 0
-			LPDialog.GetControl(&quot;width&quot;).Enable = False
-			LPDialog.GetControl(&quot;width&quot;).setText(&quot;Auto&quot;)
+		If LPDialog.GetControl("maintain_aspect").State = 1 Then
+		LPDialog.GetControl("height").Enable = True
+		LPDialog.GetControl("height").setText(GraphicConfig.Item("height"))
+			LPDialog.GetControl("set_height").State = 1
+			LPDialog.GetControl("set_width").State = 0
+			LPDialog.GetControl("width").Enable = False
+			LPDialog.GetControl("width").setText("Auto")
 		End If
 End Sub
 
 
 Sub useFixedHeight()
-	If  LPDialog.GetControl(&quot;set_height&quot;).State = 1 Then
-		If LPDialog.GetControl(&quot;maintain_aspect&quot;).State = 1 Then
-			LPDialog.GetControl(&quot;height&quot;).setText(GraphicConfig.Item(&quot;height&quot;))
-	    	LPDialog.GetControl(&quot;height&quot;).Enable = True
-			LPDialog.GetControl(&quot;set_width&quot;).State = 0
-			LPDialog.GetControl(&quot;width&quot;).Enable = False
-			LPDialog.GetControl(&quot;width&quot;).setText(&quot;Auto&quot;)
+	If  LPDialog.GetControl("set_height").State = 1 Then
+		If LPDialog.GetControl("maintain_aspect").State = 1 Then
+			LPDialog.GetControl("height").setText(GraphicConfig.Item("height"))
+		LPDialog.GetControl("height").Enable = True
+			LPDialog.GetControl("set_width").State = 0
+			LPDialog.GetControl("width").Enable = False
+			LPDialog.GetControl("width").setText("Auto")
 		Else
-			LPDialog.GetControl(&quot;width&quot;).setText(GraphicConfig.Item(&quot;width&quot;))
-	    	LPDialog.GetControl(&quot;height&quot;).Enable = True
-	    	LPDialog.GetControl(&quot;height&quot;).setText(GraphicConfig.Item(&quot;height&quot;))		
+			LPDialog.GetControl("width").setText(GraphicConfig.Item("width"))
+		LPDialog.GetControl("height").Enable = True
+		LPDialog.GetControl("height").setText(GraphicConfig.Item("height"))
 		End If
 	Else
-	   	LPDialog.GetControl(&quot;height&quot;).Enable = False
-	   	LPDialog.GetControl(&quot;height&quot;).setText(&quot;Auto&quot;)
+		LPDialog.GetControl("height").Enable = False
+		LPDialog.GetControl("height").setText("Auto")
 	EndIf
 End Sub
 
 
 Sub useFixedWidth()
-	If  LPDialog.GetControl(&quot;set_width&quot;).State = 1 Then
-		If LPDialog.GetControl(&quot;maintain_aspect&quot;).State = 1 Then
-			LPDialog.GetControl(&quot;width&quot;).setText(GraphicConfig.Item(&quot;width&quot;))
-	    	LPDialog.GetControl(&quot;width&quot;).Enable = True
-			LPDialog.GetControl(&quot;set_height&quot;).State = 0
-			LPDialog.GetControl(&quot;height&quot;).Enable = False
-			LPDialog.GetControl(&quot;height&quot;).setText(&quot;Auto&quot;)
+	If  LPDialog.GetControl("set_width").State = 1 Then
+		If LPDialog.GetControl("maintain_aspect").State = 1 Then
+			LPDialog.GetControl("width").setText(GraphicConfig.Item("width"))
+		LPDialog.GetControl("width").Enable = True
+			LPDialog.GetControl("set_height").State = 0
+			LPDialog.GetControl("height").Enable = False
+			LPDialog.GetControl("height").setText("Auto")
 		Else
-			LPDialog.GetControl(&quot;width&quot;).setText(GraphicConfig.Item(&quot;width&quot;))
-			LPDialog.GetControl(&quot;height&quot;).setText(GraphicConfig.Item(&quot;height&quot;))
-	    	LPDialog.GetControl(&quot;width&quot;).Enable = True		
+			LPDialog.GetControl("width").setText(GraphicConfig.Item("width"))
+			LPDialog.GetControl("height").setText(GraphicConfig.Item("height"))
+		LPDialog.GetControl("width").Enable = True
 		End If
 	Else
-	   	LPDialog.GetControl(&quot;width&quot;).Enable = False
-	    LPDialog.GetControl(&quot;width&quot;).setText(&quot;Auto&quot;)
+		LPDialog.GetControl("width").Enable = False
+	    LPDialog.GetControl("width").setText("Auto")
 	EndIf
 End Sub
 
 
 Sub NextHistory
 	CurrentHistoryNum = CurrentHistoryNum + 1
-	LPDialog.GetControl(&quot;history_position&quot;).setText(CurrentHistoryNum)	
-	If CurrentHistoryNum &gt;  LibreplotConfig.Item(&quot;num_history&quot;)  Then
+	LPDialog.GetControl("history_position").setText(CurrentHistoryNum)
+	If CurrentHistoryNum &gt;  LibreplotConfig.Item("num_history")  Then
 		CurrentHistoryNum = 0
 	End If
-	
+
 	If CurrentHistoryNum = 0 Then
-		LPDialog.GetControl(&quot;pycode&quot;).setText(GraphicConfig.Item(&quot;pycode&quot;))
-	Else 
-		LPDialog.GetControl(&quot;pycode&quot;).setText(LibreplotConfig.Item(&quot;history&quot;)(CurrentHistoryNum))
+		LPDialog.GetControl("pycode").setText(GraphicConfig.Item("pycode"))
+	Else
+		LPDialog.GetControl("pycode").setText(LibreplotConfig.Item("history")(CurrentHistoryNum))
 	End If
 
-	LPDialog.GetControl(&quot;history_position&quot;).setText(CurrentHistoryNum)
+	LPDialog.GetControl("history_position").setText(CurrentHistoryNum)
 
- 
+
 End Sub
 
 Sub PreviousHistory
 	CurrentHistoryNum = CurrentHistoryNum - 1
 	If CurrentHistoryNum &lt; 0 Then
-		CurrentHistoryNum =  LibreplotConfig.Item(&quot;num_history&quot;)
+		CurrentHistoryNum =  LibreplotConfig.Item("num_history")
 	End If
-	
+
 	If CurrentHistoryNum = 0 Then
-		LPDialog.GetControl(&quot;pycode&quot;).setText(GraphicConfig.Item(&quot;pycode&quot;))
-	Else 
-		LPDialog.GetControl(&quot;pycode&quot;).setText(LibreplotConfig.Item(&quot;history&quot;)(CurrentHistoryNum))
+		LPDialog.GetControl("pycode").setText(GraphicConfig.Item("pycode"))
+	Else
+		LPDialog.GetControl("pycode").setText(LibreplotConfig.Item("history")(CurrentHistoryNum))
 	End If
-	
-	LPDialog.GetControl(&quot;history_position&quot;).setText(CurrentHistoryNum)
-	
+
+	LPDialog.GetControl("history_position").setText(CurrentHistoryNum)
+
 End Sub
 
 
