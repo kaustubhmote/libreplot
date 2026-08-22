@@ -157,7 +157,7 @@ End Sub
 
 
 Sub SetCustomModeDefaults()
-    LPDialog.GetControl("pycode").setText(LibreplotConfig.Item("custom")  )
+    LPDialog.GetControl("pycode").setText(LibreplotConfig.Item("custom_code")  )
     LPDialog.GetControl("filetype").setText("png")
     LPDialog.GetControl("save_command").setText("fig.savefig(OUTPUT, dpi=100, bbox_inches='tight', transparent=True)")
     LPDialog.GetControl("history_position").setText(0)
