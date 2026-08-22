@@ -3,13 +3,15 @@
     xmlns="http://openoffice.org/extensions/description/2006"
     xmlns:xlink="http://www.w3.org/1999/xlink">
  
-    <identifier value="org.libroffice.libreplotmacro"/>
+    <!-- Keep the identifier used by the existing Plugin Builder releases so
+         this package upgrades them instead of installing a second extension. -->
+    <identifier value="vnd.basicaddonbuilder.libreplot"/>
     
     <icon>
         <default xlink:href="icons/libreplot.png" />
     </icon>
     
-    <version value="0.5-dev"/>
+    <version value="0.6-dev"/>
 
     <registration>
         <simple-license  accept-by="admin" default-license-id="ID0" suppress-on-update="true" >
