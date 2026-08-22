@@ -1,10 +1,17 @@
 # Changelog
 
-Record user-visible and maintenance changes here when they are committed. Keep
-new entries under `Unreleased`, then move them into a versioned section when a
-release is made.
+Record user-visible and maintenance changes here when they are committed.
 
-## Unreleased
+## 0.8-dev
+
+### Fixed
+
+- Restore the Custom preset in the LibrePlot dialog.
+- Make Reset work in the main dialog and the configuration editor.
+- Preserve a graphic's creation timestamp when it is regenerated.
+- Apply the saved Matplotlib configuration when generating a figure.
+
+## 0.7
 
 ### Added
 
