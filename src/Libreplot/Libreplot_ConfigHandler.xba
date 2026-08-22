@@ -143,17 +143,17 @@ Sub ResetConfigEditor
 
 	filename = ConfigEditorDialog.GetControl("edit_file").Text
 
-	'If filename = "Matplotlibrc" Then
-    '	ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("matplotlibrc")))
-	'Else If filename = "History" Then
-	'	ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("history")))
-	'Else If filename = "Custom Preamble" Then
-    '	ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("custom")))
-	'Else If filename = "Animation Preamble" Then
-	'    ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("default_animation")))
-	'Else If filename = "Image Preamble" Then
-    '	ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("default_image")))
-	'End If
+	If filename = "Matplotlibrc" Then
+		ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("matplotlibrc")))
+	ElseIf filename = "History" Then
+		ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("history")))
+	ElseIf filename = "Custom Preamble" Then
+		ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("custom")))
+	ElseIf filename = "Animation Preamble" Then
+	    ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("default_animation")))
+	ElseIf filename = "Image Preamble" Then
+		ConfigEditorDialog.GetControl("config_edit").setText(ReadFileContent(PathConfig.Item("default_image")))
+	End If
 
 End Sub
 
