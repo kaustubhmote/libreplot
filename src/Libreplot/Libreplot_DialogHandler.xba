@@ -46,7 +46,7 @@ Function CheckSelectionType( oDocCtrl )
 	'Is the selected object a Libreplor Graphic
 	On Error Goto ErrorHandler
 
-	oGraphic = oDocCtrl.getSelection().getByIndex(0)
+	oGraphic = GetSelectedGraphic(oDocCtrl)
 
 	If oGraphic.Title = "Libreplot Graphic" Then
 		CheckSelectionType = "Libreplot Graphic"

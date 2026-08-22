@@ -54,6 +54,42 @@ class BuildOxtTests(unittest.TestCase):
                 self.assertIn('BasicLibraries.LoadLibrary("Tools")', basic_module)
                 self.assertNotIn("&quot;", basic_module)
 
+                make_figure_module = archive.read(
+                    "Libreplot/Libreplot_MakeFigure.xba"
+                ).decode("utf-8")
+                tools_module = archive.read(
+                    "Libreplot/Libreplot_Tools.xba"
+                ).decode("utf-8")
+                self.assertIn("Function GetSelectedGraphic", tools_module)
+                self.assertIn("Sub ReplaceGraphicContent", tools_module)
+                self.assertIn(
+                    'HasUnoInterfaces(oSelection, "com.sun.star.container.XIndexAccess")',
+                    tools_module,
+                )
+                self.assertIn(
+                    'If Not ThisComponent.supportsService("com.sun.star.text.TextDocument") Then',
+                    tools_module,
+                )
+                self.assertIn("GetSelectedGraphic(oDocCtrl)", basic_module)
+                self.assertIn("GetSelectedGraphic(oDocCtrl)", make_figure_module)
+                self.assertIn(
+                    "ReplaceGraphicContent(oGraphic, filepath)",
+                    make_figure_module,
+                )
+                self.assertIn("oDocCtrl.select(oGraphic)", make_figure_module)
+                self.assertIn(
+                    'If IsWriter = False Or GraphicConfig.Item("edit_mode") = False Then',
+                    make_figure_module,
+                )
+                self.assertIn(
+                    "If IsWriter = False Then",
+                    make_figure_module,
+                )
+                self.assertNotIn(
+                    "getSelection().getByIndex(0)",
+                    basic_module + make_figure_module,
+                )
+
                 package_description = archive.read(
                     "pkg-desc/pkg-description.txt"
                 ).decode("utf-8")

@@ -196,26 +196,32 @@ Sub GetImage(filepath as String)
 	oDoc = ThisComponent
 	oDocCtrl = oDoc.getCurrentController()
 	oDispatcher = createUnoService("com.sun.star.frame.DispatchHelper")
+	Dim IsWriter as Boolean
+	IsWriter = oDoc.supportsService("com.sun.star.text.TextDocument")
 
-	' If editing mode is ON, first delete the current image
-	If GraphicConfig.Item("edit_mode") = True Then
+	' Impress replaces the selected shape. Writer updates its existing text graphic.
+	If GraphicConfig.Item("edit_mode") = True And IsWriter = False Then
 		oDispatcher.executeDispatch( oDocCtrl.Frame, ".uno:Delete", "", 0, Array())
 	End If
 
-	' paste the image
-	ImportGraphic(filepath)
-
-	' Select (the just pasted) image
-	oGraphic = oDocCtrl.getSelection().getByIndex(0)
+	If GraphicConfig.Item("edit_mode") = True And IsWriter = True Then
+		ReplaceGraphicContent(oGraphic, filepath)
+		oDocCtrl.select(oGraphic)
+	Else
+		ImportGraphic(filepath)
+		oGraphic = GetSelectedGraphic(oDocCtrl)
+	End If
 	oGraphic.Name = "Libreplot Graphic"
 
-	' Set the position of the image
-	Dim oPosition as Variant
-	oPosition = createUnoStruct( "com.sun.star.awt.Point" )
+	' Writer positions text graphics through their anchor. Keep the insertion position.
+	If IsWriter = False Then
+		Dim oPosition as Variant
+		oPosition = createUnoStruct( "com.sun.star.awt.Point" )
 
-	oPosition.X = GraphicConfig.Item("xpos")
-	oPosition.Y = GraphicConfig.Item("ypos")
-	oGraphic.setPosition(oPosition)
+		oPosition.X = GraphicConfig.Item("xpos")
+		oPosition.Y = GraphicConfig.Item("ypos")
+		oGraphic.setPosition(oPosition)
+	End If
 
 
 	if GraphicConfig.Item("edit_mode") = True Then
@@ -231,9 +237,11 @@ Sub GetImage(filepath as String)
 	' Set image attributes for further editing
 	SetGraphicAttributes(oGraphic)
 
-	' The lines below allow undoing
-	oDispatcher.executeDispatch( oDocCtrl.Frame, ".uno:Cut", "", 0, Array())
-	oDispatcher.executeDispatch( oDocCtrl.Frame, ".uno:Paste", "", 0, Array())
+	' Keep the existing Writer text graphic and its anchor when editing.
+	If IsWriter = False Or GraphicConfig.Item("edit_mode") = False Then
+		oDispatcher.executeDispatch( oDocCtrl.Frame, ".uno:Cut", "", 0, Array())
+		oDispatcher.executeDispatch( oDocCtrl.Frame, ".uno:Paste", "", 0, Array())
+	End If
 
 
 	WriteHistory()

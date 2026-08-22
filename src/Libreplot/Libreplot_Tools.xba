@@ -98,8 +98,11 @@ Sub EditGraphicConfig(Graphic As Variant)
 	GraphicConfig.ReplaceItem("type", description(1))
 	GraphicConfig.ReplaceItem("dpi", description(2))
 	GraphicConfig.ReplaceItem("pyexec", description(3))
-	GraphicConfig.ReplaceItem("xpos", Graphic.Position.X)
-	GraphicConfig.ReplaceItem("ypos", Graphic.Position.Y)
+	' Writer text graphics do not provide a usable absolute Position value.
+	If Not ThisComponent.supportsService("com.sun.star.text.TextDocument") Then
+		GraphicConfig.ReplaceItem("xpos", Graphic.Position.X)
+		GraphicConfig.ReplaceItem("ypos", Graphic.Position.Y)
+	End If
 	GraphicConfig.ReplaceItem("height", Graphic.Size.Height)
 	GraphicConfig.ReplaceItem("width", Graphic.Size.Width)
 	GraphicConfig.ReplaceItem("set_height", False)
@@ -131,6 +134,31 @@ Function CreatePath(fpath as String, ftype as String) as String
 
     CreatePath = fpath
 End Function
+
+
+Function GetSelectedGraphic(oDocCtrl) As Variant
+	'Writer returns a selected graphic directly. Impress returns an indexed collection.
+	Dim oSelection as Variant
+	oSelection = oDocCtrl.getSelection()
+
+	If HasUnoInterfaces(oSelection, "com.sun.star.container.XIndexAccess") Then
+		GetSelectedGraphic = oSelection.getByIndex(0)
+	Else
+		GetSelectedGraphic = oSelection
+	End If
+End Function
+
+
+Sub ReplaceGraphicContent(oGraphic as Variant, filepath as String)
+	'Load a generated image into an existing Writer text graphic.
+	Dim oGraphicProvider as Variant
+	Dim args(0) as new com.sun.star.beans.PropertyValue
+
+	args(0).Name = "URL"
+	args(0).Value = ConvertToURL(filepath)
+	oGraphicProvider = createUnoService("com.sun.star.graphic.GraphicProvider")
+	oGraphic.Graphic = oGraphicProvider.queryGraphic(args())
+End Sub
 
 
 Function ImportGraphic(filepath as String) as Boolean

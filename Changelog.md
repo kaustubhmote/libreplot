@@ -14,6 +14,8 @@ Record user-visible and maintenance changes here when they are committed.
 - Make Reset work in the main dialog and the configuration editor.
 - Preserve a graphic's creation timestamp when it is regenerated.
 - Apply the saved Matplotlib configuration when generating a figure.
+- Store LibrePlot code metadata on figures inserted in Writer.
+- Regenerate Writer figures in place to preserve their text anchor and size.
 
 ## 0.7
 
