@@ -1,6 +1,6 @@
 # <img src="src/icons/libreplot.png" height="32" alt=""> LibrePlot
 
-LibrePlot is a LibreOffice extension for creating figures and animations with Python from inside LibreOffice. It is heavily inspired by [TexMaths](https://github.com/sp1ritCS/TexMaths).
+LibrePlot is a LibreOffice extension for creating figures and animations with Python from inside LibreOffice. It is heavily inspired by [TexMaths](http://roland65.free.fr/texmaths/).
 
 https://github.com/user-attachments/assets/b5ca7cb6-b1f7-4b9a-9758-e47b9035a96d
 
@@ -12,6 +12,11 @@ LibrePlot requires Python and the Python packages used by the submitted code. Th
 
 > [!WARNING]
 > LibrePlot executes arbitrary Python code with full system access. Use it with extreme caution, and run only code that you trust.
+
+## Installation
+- Download the extension file (`.oxt`) from the releases page and add to Libreoffice as an extension (`Ctrl+Alt+E` opens the extension manager)
+- Ctrl-G is automatically set as the shortcut and a toolbar item is also added automatically.
+- The first time you run Libreplot, you will need to set the path to your python executable. This can be a `conda` or a `uv` or other virtual environment where you have all the necessary requirements installed. 
 
 ## What LibrePlot does
 
@@ -28,6 +33,6 @@ LibrePlot also provides:
 - a LibreOffice toolbar in Writer and Impress;
 - the `Ctrl+G` shortcut on Linux and Windows, or `Cmd+G` on macOS.
 
-LibrePlot stores its configuration and temporary files in the LibreOffice user directory under `Libreplot/`.
+LibrePlot stores its configuration and temporary files in the LibreOffice user directory under `Libreplot/`. The user director in Linux is usually `~/.config/libreoffice/4/user`
 
 See [the architecture overview](docs/architecture.md) for the extension internals. See [build instructions](build/README.md) to package an OXT, and [test instructions](tests/README.md) to run the test suite.
