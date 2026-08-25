@@ -2,7 +2,7 @@
 
 LibrePlot is a LibreOffice extension for creating figures and animations with Python from inside LibreOffice. It is heavily inspired by [TexMaths](https://github.com/sp1ritCS/TexMaths).
 
-[![Watch the 24-second LibrePlot demo](docs/libreplot-demo-poster.png)](docs/libreplot-demo.mp4)
+https://github.com/user-attachments/assets/b5ca7cb6-b1f7-4b9a-9758-e47b9035a96d
 
 ## Requirements
 
