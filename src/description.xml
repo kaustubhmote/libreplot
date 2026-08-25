@@ -11,7 +11,7 @@
         <default xlink:href="icons/libreplot.png" />
     </icon>
     
-    <version value="0.8-dev"/>
+    <version value="0.8"/>
 
     <registration>
         <simple-license  accept-by="admin" default-license-id="ID0" suppress-on-update="true" >
