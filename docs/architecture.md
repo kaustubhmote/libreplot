@@ -28,5 +28,4 @@ The `.xdl` files describe the dialogs. `script.xlb` lists the Basic modules, and
 
 ## Build flow
 
-`build_tools/build_oxt.py` reads every file under `src/`, changes the version only in memory, parses all XML-based files, checks the manifest and Basic module index, and writes a sorted ZIP archive. It gives every ZIP member a fixed timestamp and permission mode, so the same source and version produce the same SHA-256 digest.
-
+`build/build_oxt.py` reads every file under `src/`, changes the version only in memory, parses all XML-based files, checks the manifest and Basic module index, and writes a sorted ZIP archive. It gives every ZIP member a fixed timestamp and permission mode, so the same source and version produce the same SHA-256 digest.

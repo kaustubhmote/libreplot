@@ -33,6 +33,9 @@ COPYRIGHT_YEAR_PATTERN = re.compile(
     r"(?i)(copyright[^\r\n]*?)(?P<start>(?:19|20)\d{2})"
     r"(?:-(?:19|20)\d{2})?"
 )
+BASIC_LIBRARY_NS = "http://openoffice.org/2000/library"
+TEST_HARNESS_NAME = "Libreplot_TestHarness"
+TEST_HARNESS_PATH = f"Libreplot/{TEST_HARNESS_NAME}.xba"
 
 
 class BuildError(RuntimeError):
@@ -151,6 +154,42 @@ def update_copyright_files(files: dict[str, bytes], year: int) -> None:
         files[name] = update_copyright_year(files[name], year, name)
 
 
+def add_test_harness(files: dict[str, bytes], test_harness: Path) -> None:
+    """Add a Basic test module to an in-memory OXT build."""
+    if not test_harness.is_file():
+        raise BuildError(f"test harness does not exist: {test_harness}")
+    if TEST_HARNESS_PATH in files:
+        raise BuildError(f"test harness already exists in package: {TEST_HARNESS_PATH}")
+
+    index_path = "Libreplot/script.xlb"
+    if index_path not in files:
+        raise BuildError(f"missing {index_path}")
+    try:
+        index = ET.fromstring(files[index_path])
+    except ET.ParseError as error:
+        raise BuildError(f"invalid XML in {index_path}: {error}") from error
+
+    name_attribute = f"{{{BASIC_LIBRARY_NS}}}name"
+    indexed_names = {
+        element.attrib.get(name_attribute)
+        for element in index.findall(f"{{{BASIC_LIBRARY_NS}}}element")
+    }
+    if TEST_HARNESS_NAME in indexed_names:
+        raise BuildError(f"{index_path} already indexes {TEST_HARNESS_NAME}")
+
+    closing_tag = b"</library:library>"
+    before, separator, after = files[index_path].rpartition(closing_tag)
+    if not separator:
+        raise BuildError(f"{index_path} has no closing library tag")
+    files[index_path] = (
+        before
+        + b' <library:element library:name="Libreplot_TestHarness"/>\n'
+        + separator
+        + after
+    )
+    files[TEST_HARNESS_PATH] = test_harness.read_bytes()
+
+
 def validate_xml(files: dict[str, bytes]) -> None:
     for name, data in files.items():
         if PurePosixPath(name).suffix.lower() not in XML_SUFFIXES:
@@ -203,10 +242,9 @@ def validate_library_index(
         raise BuildError(f"missing {index_path}")
 
     root = ET.fromstring(files[index_path])
-    library_ns = "http://openoffice.org/2000/library"
-    name_attribute = f"{{{library_ns}}}name"
+    name_attribute = f"{{{BASIC_LIBRARY_NS}}}name"
     indexed_members = set()
-    for element in root.findall(f"{{{library_ns}}}element"):
+    for element in root.findall(f"{{{BASIC_LIBRARY_NS}}}element"):
         member_name = element.attrib[name_attribute]
         member_path = f"Libreplot/{member_name}{member_suffix}"
         indexed_members.add(member_path)
@@ -268,6 +306,7 @@ def build(
     requested_version: str | None,
     *,
     copyright_year: int | None = None,
+    test_harness: Path | None = None,
 ) -> Path:
     paths = source_files(source)
     files = {
@@ -276,6 +315,9 @@ def build(
     }
     if "description.xml" not in files:
         raise BuildError("missing description.xml")
+
+    if test_harness is not None:
+        add_test_harness(files, test_harness)
 
     version = requested_version or description_version(files["description.xml"])
     validate_version(version)

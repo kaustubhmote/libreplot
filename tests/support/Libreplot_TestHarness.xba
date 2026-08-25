@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE script:module PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "module.dtd">
+<script:module xmlns:script="http://openoffice.org/2000/script" script:name="Libreplot_TestHarness" script:language="StarBasic" script:moduleType="normal">REM ***** BASIC *****
+
+Global WriterResult As String
+Global ImpressResult As String
+Global TestStage As String
+Global KeepDocumentsOpen As Boolean
+Global WriterDocumentPath As String
+Global ImpressDocumentPath As String
+Global InitialOutputPath As String
+Global ExpectedPython As String
+Global TestFailureMessage As String
+Const VisiblePauseMilliseconds = 2500
+
+
+Sub Run(Optional Visible As Boolean)
+    On Error GoTo Failure
+
+    KeepDocumentsOpen = Visible
+    WriterResult = "not-run"
+    ImpressResult = "not-run"
+    TestFailureMessage = ""
+    TestStage = "config"
+    CreatePathConfig()
+    CreateLibreplotConfig()
+    CreateGraphicConfig()
+    ExpectedPython = GraphicConfig.Item("pyexec")
+    Check(ExpectedPython &lt;&gt; "", "The integration profile has no Python executable")
+    WriterDocumentPath = PathConfig.Item("tmp") &amp; "writer-test.odt"
+    ImpressDocumentPath = PathConfig.Item("tmp") &amp; "impress-test.odp"
+    InitialOutputPath = PathConfig.Item("tmp") &amp; "initial-output.png"
+
+    TestWriterEditing()
+    TestImpressEditing()
+
+    WriteResult("pass", "")
+    Exit Sub
+
+Failure:
+    If Not IsEmpty(PathConfig) Then
+        If TestFailureMessage &lt;&gt; "" Then
+            WriteResult("fail", CStr(Err) &amp; ": " &amp; TestFailureMessage)
+        Else
+            WriteResult("fail", CStr(Err) &amp; ": " &amp; Error$)
+        End If
+    End If
+End Sub
+
+
+Sub TestWriterEditing()
+    Dim oDocument As Variant
+    Dim oWriterGraphic As Variant
+
+    TestStage = "writer:create"
+    oDocument = StarDesktop.loadComponentFromURL("private:factory/swriter", "_blank", 0, Array())
+    ActivateDocument(oDocument)
+
+    ConfigureInitialPlot()
+    TestStage = "writer:render-initial"
+    RenderOrFail()
+    CopyInitialOutput()
+    Check(oDocument.GraphicObjects.Count = 1, "Writer did not insert one Matplotlib graphic")
+    oWriterGraphic = FirstWriterGraphic(oDocument)
+    Check(oWriterGraphic.Width &gt; 0, "Writer inserted a zero-width graphic")
+    Check(oWriterGraphic.Height &gt; 0, "Writer inserted a zero-height graphic")
+    Check(oWriterGraphic.Title = "Libreplot Graphic", "Writer did not title the initial graphic")
+    oDocument.CurrentController.select(oWriterGraphic)
+    ShowStage(oDocument)
+
+    TestStage = "writer:store-initial"
+    StoreDocument(oDocument, WriterDocumentPath, "writer8")
+    oDocument.close(True)
+
+    TestStage = "writer:reopen"
+    oDocument = StarDesktop.loadComponentFromURL(WriterDocumentPath, "_blank", 0, Array())
+    ActivateDocument(oDocument)
+    oWriterGraphic = FirstWriterGraphic(oDocument)
+    oDocument.CurrentController.select(oWriterGraphic)
+
+    TestStage = "writer:restore-metadata"
+    CreateGraphicConfig()
+    oGraphic = oWriterGraphic
+    EditGraphicConfig(oGraphic)
+    Check(InStr(GraphicConfig.Item("pycode"), "LIBREPLOT INITIAL") &gt; 0, "Writer did not restore the initial plot code")
+    Check(GraphicConfig.Item("pyexec") = ExpectedPython, "Writer did not restore the configured Python executable")
+
+    ConfigureEditedPlot()
+    GraphicConfig.ReplaceItem("edit_mode", True)
+    GraphicConfig.ReplaceItem("width", 4700)
+    GraphicConfig.ReplaceItem("height", 2300)
+    TestStage = "writer:render-edited"
+    RenderOrFail()
+
+    oWriterGraphic = FirstWriterGraphic(oDocument)
+    Check(oDocument.GraphicObjects.Count = 1, "Writer edit did not replace the graphic")
+    Check(oWriterGraphic.Title = "Libreplot Graphic", "Writer edit did not preserve the graphic title")
+    Check(InStr(oWriterGraphic.Description, "LIBREPLOT EDITED") &gt; 0, "Writer edit did not store the edited plot code")
+    TestStage = "writer:store-final"
+    StoreDocument(oDocument, WriterDocumentPath, "writer8")
+    oDocument.CurrentController.select(oWriterGraphic)
+    ShowStage(oDocument)
+
+    WriterResult = "pass"
+    If Not KeepDocumentsOpen Then oDocument.close(True)
+End Sub
+
+
+Sub TestImpressEditing()
+    Dim oDocument As Variant
+    Dim oPage As Variant
+    Dim oImpressGraphic As Variant
+    Dim oPosition As Variant
+    Dim oInitialSize As Variant
+    Dim oFinalSize As Variant
+
+    TestStage = "impress:create"
+    oDocument = StarDesktop.loadComponentFromURL("private:factory/simpress", "_blank", 0, Array())
+    ActivateDocument(oDocument)
+    oPage = oDocument.DrawPages.getByIndex(0)
+    oPage.Layout = 20
+
+    ConfigureInitialPlot()
+    GraphicConfig.ReplaceItem("xpos", 1800)
+    GraphicConfig.ReplaceItem("ypos", 1800)
+    TestStage = "impress:render-initial"
+    RenderOrFail()
+    oImpressGraphic = FindGraphicShape(oPage)
+    Check(CountGraphicShapes(oPage) = 1, "Impress did not insert one Matplotlib graphic")
+    oInitialSize = oImpressGraphic.getSize()
+    Check(oInitialSize.Width &gt; 0, "Impress inserted a zero-width graphic")
+    Check(oInitialSize.Height &gt; 0, "Impress inserted a zero-height graphic")
+    Check(oImpressGraphic.Title = "Libreplot Graphic", "Impress did not title the initial graphic")
+    oDocument.CurrentController.select(oImpressGraphic)
+    ShowStage(oDocument)
+
+    TestStage = "impress:store-initial"
+    StoreDocument(oDocument, ImpressDocumentPath, "impress8")
+    oDocument.close(True)
+
+    TestStage = "impress:reopen"
+    oDocument = StarDesktop.loadComponentFromURL(ImpressDocumentPath, "_blank", 0, Array())
+    ActivateDocument(oDocument)
+    oPage = oDocument.DrawPages.getByIndex(0)
+    oImpressGraphic = FindGraphicShape(oPage)
+    oDocument.CurrentController.select(oImpressGraphic)
+
+    TestStage = "impress:restore-metadata"
+    CreateGraphicConfig()
+    oGraphic = oImpressGraphic
+    EditGraphicConfig(oGraphic)
+    Check(InStr(GraphicConfig.Item("pycode"), "LIBREPLOT INITIAL") &gt; 0, "Impress did not restore the initial plot code")
+    Check(GraphicConfig.Item("pyexec") = ExpectedPython, "Impress did not restore the configured Python executable")
+    Check(GraphicConfig.Item("xpos") = 1800, "Impress did not restore the initial X position")
+    Check(GraphicConfig.Item("ypos") = 1800, "Impress did not restore the initial Y position")
+
+    ConfigureEditedPlot()
+    GraphicConfig.ReplaceItem("edit_mode", True)
+    GraphicConfig.ReplaceItem("xpos", 9800)
+    GraphicConfig.ReplaceItem("ypos", 5200)
+    GraphicConfig.ReplaceItem("width", 7600)
+    GraphicConfig.ReplaceItem("height", 3800)
+    TestStage = "impress:render-edited"
+    RenderOrFail()
+
+    oImpressGraphic = FindGraphicShape(oPage)
+    oPosition = oImpressGraphic.getPosition()
+    oFinalSize = oImpressGraphic.getSize()
+    Check(CountGraphicShapes(oPage) = 1, "Impress edit did not replace the graphic")
+    Check(oPosition.X = 9800, "Impress edit did not set the graphic X position")
+    Check(oPosition.Y = 5200, "Impress edit did not set the graphic Y position")
+    Check(oFinalSize.Width = 7600, "Impress edit did not set the graphic width")
+    Check(oFinalSize.Height = 3800, "Impress edit did not set the graphic height")
+    Check(oImpressGraphic.Title = "Libreplot Graphic", "Impress edit did not set the graphic title")
+    Check(InStr(oImpressGraphic.Description, "LIBREPLOT EDITED") &gt; 0, "Impress edit did not store the edited plot code")
+    TestStage = "impress:store-final"
+    StoreDocument(oDocument, ImpressDocumentPath, "impress8")
+    oDocument.CurrentController.select(oImpressGraphic)
+    ShowStage(oDocument)
+
+    ImpressResult = "pass"
+    If Not KeepDocumentsOpen Then oDocument.close(True)
+End Sub
+
+
+Sub ConfigureInitialPlot()
+    GraphicConfig.ReplaceItem("edit_mode", False)
+    GraphicConfig.ReplaceItem("type", "png")
+    GraphicConfig.ReplaceItem("pyexec", ExpectedPython)
+    GraphicConfig.ReplaceItem("pycode", InitialPlotCode())
+    GraphicConfig.ReplaceItem("save_command", InitialSaveCommand())
+    PathConfig.ReplaceItem("output", PathConfig.Item("tmp") &amp; "output.png")
+End Sub
+
+
+Sub ConfigureEditedPlot()
+    GraphicConfig.ReplaceItem("type", "png")
+    GraphicConfig.ReplaceItem("pyexec", ExpectedPython)
+    GraphicConfig.ReplaceItem("pycode", EditedPlotCode())
+    GraphicConfig.ReplaceItem("save_command", EditedSaveCommand())
+    PathConfig.ReplaceItem("output", PathConfig.Item("tmp") &amp; "output.png")
+End Sub
+
+
+Function InitialPlotCode() As String
+    InitialPlotCode = "import matplotlib.pyplot as plt" &amp; Chr(10) &amp; _
+        "fig, ax = plt.subplots(figsize=(6.4, 3.6))" &amp; Chr(10) &amp; _
+        "ax.plot([0, 1, 2, 3], [0, 3, 1, 4], color='#d62728', linewidth=6, marker='o', markersize=14)" &amp; Chr(10) &amp; _
+        "ax.set_title('LIBREPLOT INITIAL', fontsize=20)" &amp; Chr(10) &amp; _
+        "ax.set_facecolor('#fff4d6')" &amp; Chr(10) &amp; _
+        "ax.grid(True, linewidth=2)"
+End Function
+
+
+Function EditedPlotCode() As String
+    EditedPlotCode = "import matplotlib.pyplot as plt" &amp; Chr(10) &amp; _
+        "fig, ax = plt.subplots(figsize=(6.4, 3.6))" &amp; Chr(10) &amp; _
+        "ax.plot([0, 1, 2, 3], [4, 1, 3, 0], color='#1656c1', linewidth=6, marker='s', markersize=14)" &amp; Chr(10) &amp; _
+        "ax.set_title('LIBREPLOT EDITED', fontsize=20)" &amp; Chr(10) &amp; _
+        "ax.set_facecolor('#dff5ff')" &amp; Chr(10) &amp; _
+        "ax.grid(True, linewidth=2)"
+End Function
+
+
+Function InitialSaveCommand() As String
+    InitialSaveCommand = "fig.savefig(OUTPUT, dpi=100, bbox_inches='tight', transparent=False, metadata={'LibrePlotStage': 'initial'})"
+End Function
+
+
+Function EditedSaveCommand() As String
+    EditedSaveCommand = "fig.savefig(OUTPUT, dpi=100, bbox_inches='tight', transparent=False, metadata={'LibrePlotStage': 'edited'})"
+End Function
+
+
+Sub RenderOrFail()
+    Dim Status As String
+    Dim oFileAccess As Variant
+
+    Status = RenderConfiguredFigure()
+    Check(Status = "SUCCESS", "Matplotlib rendering failed at " &amp; TestStage &amp; ": " &amp; Status)
+    oFileAccess = CreateUnoService("com.sun.star.ucb.SimpleFileAccess")
+    Check(oFileAccess.exists(PathConfig.Item("output")), "Matplotlib did not create the expected PNG")
+End Sub
+
+
+Sub CopyInitialOutput()
+    Dim oFileAccess As Variant
+
+    oFileAccess = CreateUnoService("com.sun.star.ucb.SimpleFileAccess")
+    If oFileAccess.exists(InitialOutputPath) Then oFileAccess.kill(InitialOutputPath)
+    oFileAccess.copy(PathConfig.Item("output"), InitialOutputPath)
+End Sub
+
+
+Function FirstWriterGraphic(oDocument As Variant) As Variant
+    Dim Names As Variant
+
+    Names = oDocument.GraphicObjects.ElementNames
+    Check(UBound(Names) = 0, "Writer does not contain exactly one named graphic")
+    FirstWriterGraphic = oDocument.GraphicObjects.getByName(Names(0))
+End Function
+
+
+Sub StoreDocument(oDocument As Variant, FilePath As String, FilterName As String)
+    Dim Args(1) As New com.sun.star.beans.PropertyValue
+
+    Args(0).Name = "FilterName"
+    Args(0).Value = FilterName
+    Args(1).Name = "Overwrite"
+    Args(1).Value = True
+    oDocument.storeToURL(ConvertToURL(FilePath), Args())
+End Sub
+
+
+Sub ActivateDocument(oDocument As Variant)
+    oDocument.CurrentController.Frame.activate()
+    Wait 250
+End Sub
+
+
+Function CountGraphicShapes(oPage As Variant) As Integer
+    Dim Index As Integer
+    Dim Count As Integer
+    Dim oShape As Variant
+
+    Count = 0
+    For Index = 0 To oPage.Count - 1
+        oShape = oPage.getByIndex(Index)
+        If InStr(oShape.ShapeType, "GraphicObjectShape") &gt; 0 Then Count = Count + 1
+    Next Index
+    CountGraphicShapes = Count
+End Function
+
+
+Function FindGraphicShape(oPage As Variant) As Variant
+    Dim Index As Integer
+    Dim oShape As Variant
+
+    For Index = 0 To oPage.Count - 1
+        oShape = oPage.getByIndex(Index)
+        If InStr(oShape.ShapeType, "GraphicObjectShape") &gt; 0 Then
+            FindGraphicShape = oShape
+            Exit Function
+        End If
+    Next Index
+    Check(False, "The slide has no graphic shape")
+End Function
+
+
+Sub Check(Condition As Boolean, Message As String)
+    If Not Condition Then
+        TestFailureMessage = Message
+        Error 1000
+    End If
+End Sub
+
+
+Sub ShowStage(oDocument As Variant)
+    If KeepDocumentsOpen Then
+        oDocument.CurrentController.Frame.activate()
+        Wait VisiblePauseMilliseconds
+    End If
+End Sub
+
+
+Sub WriteResult(Status As String, ErrorMessage As String)
+    Dim Content As String
+
+    Content = "status=" &amp; Status &amp; Chr(10) &amp; _
+        "base=" &amp; PathConfig.Item("base") &amp; Chr(10) &amp; _
+        "config=" &amp; PathConfig.Item("config") &amp; Chr(10) &amp; _
+        "tmp=" &amp; PathConfig.Item("tmp") &amp; Chr(10) &amp; _
+        "output=" &amp; PathConfig.Item("output") &amp; Chr(10) &amp; _
+        "initial_output=" &amp; InitialOutputPath &amp; Chr(10) &amp; _
+        "python_script=" &amp; PathConfig.Item("pythonfile") &amp; Chr(10) &amp; _
+        "python_status=" &amp; PathConfig.Item("status") &amp; Chr(10) &amp; _
+        "writer_document=" &amp; WriterDocumentPath &amp; Chr(10) &amp; _
+        "impress_document=" &amp; ImpressDocumentPath &amp; Chr(10) &amp; _
+        "writer=" &amp; WriterResult &amp; Chr(10) &amp; _
+        "impress=" &amp; ImpressResult &amp; Chr(10) &amp; _
+        "stage=" &amp; TestStage &amp; Chr(10)
+    If ErrorMessage &lt;&gt; "" Then Content = Content &amp; "error=" &amp; ErrorMessage &amp; Chr(10)
+
+    WriteToFile(PathConfig.Item("tmp") &amp; "headless-test-result.txt", Content)
+End Sub
+
+</script:module>

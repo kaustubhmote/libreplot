@@ -32,44 +32,6 @@ Function ReadErrorStatus() As String
 End Function
 
 
-Function GetSitePackagesPaths(ByVal sPyExecPath as String) as Variant
-	'''All SitePackages Paths that need to be correctly read'''
-
-    Dim fileNumber as Integer
-    Dim firstLine As String
-    ReDim EditablePaths() as Variant
-    Dim i As Integer
-
-    'build paths for the site-packages and dyn-lib directories
-	GlobalScope.BasicLibraries.LoadLibrary("ScriptForge")
-	Dim fso As Object
-	Set fso = CreateScriptService("FileSystem")
-	PyPath = ConvertToURL(sPyExecPath)
-	PyRoot = fso.GetParentFolderName(FSO.GetParentFolderName(PyPath))
-	PyName = fso.BuildPath(PyRoot, "bin")
-	PyLibDir = fso.BuildPath(PyRoot, "lib")
-	PyLibPyDir = fso.SubFolders(PyLibDir, "python3.*")(0)
-    LibDynload = fso.BuildPath(PyLibPyDir, "lib-dynload")
-    SitePack = fso.BuildPath(PyLibPyDir, "site-packages")
-    EditablePathFiles = fso.Files(SitePack, "*egg-link")
-
-    ' add paths from the editable (.egg-link) packages
-    ReDim AllPaths(Ubound(EditablePathFiles)+3) as Variant
-	AllPaths(0) = Right(PyLibPyDir, Len(PyLibPyDir)-7)
-	AllPaths(1) = Right(LibDynload, Len(LibDynload)-7)
-	AllPaths(2) = Right(SitePack, Len(SitePack)-7)
-    For i = LBound(EditablePathFiles) To UBound(EditablePathFiles)
-	fileNumber = FreeFile
-	Open EditablePathFiles(i) For Input as #fileNumber
-	Line Input #fileNumber, firstLine
-    AllPaths(i+3) = firstLine
-    Next i
-
-	GetSitePackagesPaths = AllPaths
-
-End Function
-
-
 Function GenPythonCode(ByVal Code As String) As String
 
 	Dim NewCode as String
@@ -97,16 +59,9 @@ Function GenPythonCode(ByVal Code As String) As String
 
 	Header = "# -*- coding: utf-8 -*-" &amp; chr(10) &amp; chr(10)
 
-	SitePackagesPaths    = "    import sys" &amp; chr(10) &amp;_
-	                       "    sys.path = sys.path[:1]" &amp; chr(10)
-
-    AllPaths = GetSitePackagesPaths(GraphicConfig.Item("pyexec"))
-
-    For Each Path in AllPaths
-	SitePackagesPaths = SitePackagesPaths &amp; "    sys.path.append('" &amp; Path &amp; "')" &amp; chr(10)
-    Next Path
-
-	SitePackagesPaths = SitePackagesPaths &amp; "    import matplotlib" &amp; chr(10) &amp;_
+	'Use the configured interpreter's native sys.path. Python initializes virtual
+	'environments, conda environments, and .pth files before this script runs.
+	SitePackagesPaths = "    import matplotlib" &amp; chr(10) &amp;_
 	                   "    matplotlib.rc_file('" &amp; MatplotlibrcPath &amp; "')" &amp; chr(10)
 
     SitePackagesPaths = SitePackagesPaths &amp; "    OUTPUT = '" &amp;  NormalizeURL(PathConfig.Item("tmp")) &amp; "output." &amp; GraphicConfig.Item("type") &amp; "'" &amp; chr(10)
@@ -131,59 +86,56 @@ Function GenPythonCode(ByVal Code As String) As String
 End Function
 
 
-Sub MakeFiles()
-	'This function makes a complete python file and
-	'writes it out to a temperory file in the tmp folder
+Sub WriteFigureScript()
+	'Write the configured figure code without reading dialog controls.
 	Dim PythonCode as String
-	Dim FileName as String
 
-	ReadDialog()
-
-    Filename = "output." &amp; GraphicConfig.Item("type")
 	PythonCode = GenPythonCode(GraphicConfig.Item("pycode"))
-
-    'make python file
 	WriteToFile(PathConfig.Item("pythonfile"), PythonCode)
-
 End Sub
 
 
-
-Sub ExecPython()
-    'Execute Python Function
-
+Function RenderConfiguredFigure() As String
+	'Generate a figure with Python and insert it into the active document.
 	Dim Status as String
-	Dim ErrorMsg  as String
-	Dim FileName as String
+	Dim PythonArguments as String
 
-
-    MakeFiles()
-
-    'Run the python script to generate the figure
-	Shell(GraphicConfig.Item("pyexec"), 2, NormalizeURL(PathConfig.Item("pythonfile")), TRUE)
-
-
+	WriteFigureScript()
+	'Ignore LibreOffice's bundled Python environment before interpreter startup.
+	PythonArguments = "-E -s " &amp; Chr(34) &amp; NormalizeURL(PathConfig.Item("pythonfile")) &amp; Chr(34)
+	Shell(GraphicConfig.Item("pyexec"), 2, PythonArguments, TRUE)
 	Status = ReadFileContent(PathConfig.Item("status"))
 
-	If  Status = "SUCCESS" Then
-		'Msgbox "Import " &amp; PathConfig.Item("output") &amp; "?"
+	If Status = "SUCCESS" Then
 		GetImage(PathConfig.Item("output"))
-		LPDialog.endExecute()
-
-	Else
-		LPDialog.endExecute()
-		ErrorMsg = "The python code for generating the figure failed to execute properly" &amp; chr(10) &amp;_
-			   "The following error message was generated:" &amp; chr(10) &amp; chr(10) &amp;_
-	               Status
-
-	    'If GraphicConfig("edit_mode") = True Then
-			'SetImageAttributes()
-	    'End If
-
-		MsgBox(ErrorMsg)
-
 	End If
 
+	RenderConfiguredFigure = Status
+End Function
+
+
+Sub MakeFiles()
+	'Read the dialog and prepare the Python file for the external editor.
+	ReadDialog()
+	WriteFigureScript()
+End Sub
+
+
+Sub ExecPython()
+	'Generate and insert the figure requested by the dialog.
+	Dim Status as String
+	Dim ErrorMsg as String
+
+	ReadDialog()
+	Status = RenderConfiguredFigure()
+	LPDialog.endExecute()
+
+	If Status &lt;&gt; "SUCCESS" Then
+		ErrorMsg = "The python code for generating the figure failed to execute properly" &amp; chr(10) &amp;_
+			   "The following error message was generated:" &amp; chr(10) &amp; chr(10) &amp;_
+			   Status
+		MsgBox(ErrorMsg)
+	End If
 End Sub
 
 

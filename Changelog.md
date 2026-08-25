@@ -7,6 +7,8 @@ Record user-visible and maintenance changes here when they are committed.
 ### Added
 
 - Add a short LibrePlot demo video and clickable poster to the README.
+- Add isolated headless and visible AppImage tests that generate, reopen, and
+  edit Matplotlib figures in Writer and Impress.
 
 ### Fixed
 
@@ -16,6 +18,9 @@ Record user-visible and maintenance changes here when they are committed.
 - Apply the saved Matplotlib configuration when generating a figure.
 - Store LibrePlot code metadata on figures inserted in Writer.
 - Regenerate Writer figures in place to preserve their text anchor and size.
+- Start the selected Python interpreter with isolated environment and user-site
+  settings so LibreOffice's Python paths do not hide packages from virtual and
+  conda environments.
 
 ## 0.7
 

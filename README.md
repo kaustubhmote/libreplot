@@ -30,4 +30,4 @@ LibrePlot also provides:
 
 LibrePlot stores its configuration and temporary files in the LibreOffice user directory under `Libreplot/`.
 
-See [the architecture overview](docs/architecture.md) for the extension internals. Build and test instructions are kept with the scripts in [build_tools](build_tools/README.md).
+See [the architecture overview](docs/architecture.md) for the extension internals. See [build instructions](build/README.md) to package an OXT, and [test instructions](tests/README.md) to run the test suite.
