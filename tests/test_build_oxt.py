@@ -101,7 +101,7 @@ class BuildOxtTests(unittest.TestCase):
                 self.assertIn("Status = RenderConfiguredFigure()", make_figure_module)
                 self.assertNotIn("sys.path = sys.path[:1]", make_figure_module)
                 self.assertIn('PythonArguments = "-E -s "', make_figure_module)
-                self.assertIn('"        import sys"', make_figure_module)
+                self.assertIn("python/render.py", names)
                 self.assertNotIn(
                     "getSelection().getByIndex(0)",
                     basic_module + make_figure_module,

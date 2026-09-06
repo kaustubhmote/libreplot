@@ -29,3 +29,11 @@ The `.xdl` files describe the dialogs. `script.xlb` lists the Basic modules, and
 ## Build flow
 
 `build/build_oxt.py` reads every file under `src/`, changes the version only in memory, parses all XML-based files, checks the manifest and Basic module index, and writes a sorted ZIP archive. It gives every ZIP member a fixed timestamp and permission mode, so the same source and version produce the same SHA-256 digest.
+
+Each render uses a unique directory below the profile's `Libreplot/tmp/` folder.
+The packaged `python/render.py` runner starts the generated script in a child
+process, captures its output, and reports errors even when the script cannot
+compile. It requires a nonempty output file and limits the child process to
+120 seconds. LibreOffice checks that the file is a readable graphic before
+inserting it. The script, status, and process log remain in the render directory
+for troubleshooting.

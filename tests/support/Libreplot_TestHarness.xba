@@ -85,6 +85,7 @@ Sub TestWriterEditing()
     Check(InStr(GraphicConfig.Item("pycode"), "LIBREPLOT INITIAL") &gt; 0, "Writer did not restore the initial plot code")
     Check(GraphicConfig.Item("pyexec") = ExpectedPython, "Writer did not restore the configured Python executable")
 
+    TestFailedRenders(oDocument, oGraphic)
     ConfigureEditedPlot()
     GraphicConfig.ReplaceItem("edit_mode", True)
     GraphicConfig.ReplaceItem("width", 4700)
@@ -180,6 +181,36 @@ Sub TestImpressEditing()
 
     ImpressResult = "pass"
     If Not KeepDocumentsOpen Then oDocument.close(True)
+End Sub
+
+
+Sub TestFailedRenders(oDocument As Variant, Existing As Variant)
+    Dim Before As String, Status As String, OldOutput As String
+    Before = Existing.Description
+    OldOutput = PathConfig.Item("output")
+    GraphicConfig.ReplaceItem("edit_mode", True)
+    TestStage = "writer:syntax-error-after-success"
+    GraphicConfig.ReplaceItem("pycode", "def broken(")
+    Status = RenderConfiguredFigure()
+    Check(InStr(Status, "SyntaxError") &gt; 0, "Syntax error was not reported: " &amp; Status)
+    Check(PathConfig.Item("output") &lt;&gt; OldOutput, "Render reused an earlier output path")
+    Check(Existing.Description = Before, "Failed render changed the existing metadata")
+    Check(oDocument.GraphicObjects.Count = 1, "Failed render changed the graphic count")
+    TestStage = "writer:missing-output"
+    GraphicConfig.ReplaceItem("pycode", "pass")
+    GraphicConfig.ReplaceItem("save_command", "pass")
+    Status = RenderConfiguredFigure()
+    Check(InStr(Status, "nonempty output") &gt; 0, "Missing output was not reported: " &amp; Status)
+    TestStage = "writer:invalid-image"
+    GraphicConfig.ReplaceItem("save_command", "open(OUTPUT, 'w').write('not an image')")
+    Status = RenderConfiguredFigure()
+    Check(Status &lt;&gt; "SUCCESS", "Invalid image was accepted")
+    Check(Existing.Description = Before, "Invalid image changed the existing graphic")
+    TestStage = "writer:missing-interpreter"
+    GraphicConfig.ReplaceItem("pyexec", "/nonexistent/libreplot-python")
+    Status = RenderConfiguredFigure()
+    Check(Status &lt;&gt; "SUCCESS", "Missing interpreter was accepted")
+    GraphicConfig.ReplaceItem("pyexec", ExpectedPython)
 End Sub
 
 

@@ -52,3 +52,9 @@ LibreOffice generates both fixtures by launching Python through LibrePlot. The i
 Both applications call LibrePlot's production script generator, external Python launcher, status reader, and `GetImage()` routine. After reopening each document, the test restores the plot configuration from the selected graphic's metadata before rendering the edit. The runner verifies the generated Python script, distinct Matplotlib PNG markers, saved-document XML, geometry, and exact embedded PNG bytes.
 
 The test does not automate the LibrePlot dialog or toolbar because the normal entry point opens a modal dialog. Use one visible manual smoke test to confirm that the toolbar button and `Ctrl+G` open the dialog.
+
+The renderer unit tests execute the packaged Python runner with disposable scripts.
+They cover syntax errors after a successful run, missing output, tracebacks,
+nonzero exits, and timeouts. The LibreOffice harness also checks that syntax
+errors, missing output, invalid images, and missing interpreters leave an
+existing Writer figure unchanged.

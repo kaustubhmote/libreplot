@@ -27,7 +27,7 @@ Function ReadErrorStatus() As String
 
     Dim Status as String
 	Status = ReadFileContent(PathConfig.Item("status"))
-	ReadErrorStatus = Message
+	ReadErrorStatus = Status
 
 End Function
 
@@ -64,22 +64,12 @@ Function GenPythonCode(ByVal Code As String) As String
 	SitePackagesPaths = "    import matplotlib" &amp; chr(10) &amp;_
 	                   "    matplotlib.rc_file('" &amp; MatplotlibrcPath &amp; "')" &amp; chr(10)
 
-    SitePackagesPaths = SitePackagesPaths &amp; "    OUTPUT = '" &amp;  NormalizeURL(PathConfig.Item("tmp")) &amp; "output." &amp; GraphicConfig.Item("type") &amp; "'" &amp; chr(10)
+    SitePackagesPaths = SitePackagesPaths &amp; "    OUTPUT = '" &amp;  NormalizeURL(PathConfig.Item("output")) &amp; "'" &amp; chr(10)
 
 	'Combine all code fragments
 	MainFunction = "def main():" &amp; chr(10) &amp; SitePackagesPaths &amp; SpacedCode &amp; chr(10) &amp; chr(10)
 
-	IfDef = "def run_and_log():" &amp; chr(10) &amp;_
-	         "    try:" &amp; chr(10) &amp;_
-	         "        main()" &amp; chr(10) &amp;_
-	         "        print('SUCCESS', file=open('" &amp; StatusPath &amp; "', 'w'))" &amp; chr(10) &amp;_
-	         "    except Exception as e:" &amp; chr(10) &amp;_
-	         "        import sys" &amp; chr(10) &amp;_
-	         "        e = f'''{str(type(e))}: {str(e)}" &amp; chr(10) &amp;_
-	         "Executable: {sys.executable} )" &amp; chr(10) &amp;_
-	         "Path: {sys.path}'''" &amp; chr(10) &amp; chr(10) &amp;_
-	         "        print(e, file=open('" &amp; StatusPath &amp; "', 'w'))" &amp; chr(10) &amp; chr(10) &amp;_
-	         "run_and_log()"
+	IfDef = "main()" &amp; chr(10)
 
 	GenPythonCode = Header &amp; MainFunction &amp; Ifdef
 
@@ -95,22 +85,54 @@ Sub WriteFigureScript()
 End Sub
 
 
+Sub PrepareRenderPaths()
+    Dim Temporary As Variant, Folder As String, Token As String, Parts As Variant
+    Temporary = CreateUnoService("com.sun.star.io.TempFile")
+    Parts = Split(Temporary.Uri, "/")
+    Token = Parts(UBound(Parts))
+    Folder = CreatePath(PathConfig.Item("tmp") &amp; Token &amp; "/", "folder")
+    PathConfig.ReplaceItem("pythonfile", Folder &amp; "figure.py")
+    PathConfig.ReplaceItem("status", Folder &amp; "status.txt")
+    PathConfig.ReplaceItem("output", Folder &amp; "output." &amp; GraphicConfig.Item("type"))
+End Sub
+
+
 Function RenderConfiguredFigure() As String
-	'Generate a figure with Python and insert it into the active document.
-	Dim Status as String
-	Dim PythonArguments as String
+    On Error GoTo Failed
+    Dim Status As String, PythonArguments As String, Runner As String
+    Dim Packages As Variant, Provider As Variant, Image As Variant
+    Dim Args(0) As New com.sun.star.beans.PropertyValue
 
-	WriteFigureScript()
-	'Ignore LibreOffice's bundled Python environment before interpreter startup.
-	PythonArguments = "-E -s " &amp; Chr(34) &amp; NormalizeURL(PathConfig.Item("pythonfile")) &amp; Chr(34)
-	Shell(GraphicConfig.Item("pyexec"), 2, PythonArguments, TRUE)
-	Status = ReadFileContent(PathConfig.Item("status"))
-
-	If Status = "SUCCESS" Then
-		GetImage(PathConfig.Item("output"))
-	End If
-
-	RenderConfiguredFigure = Status
+    PrepareRenderPaths()
+    WriteFigureScript()
+    Packages = GetDefaultContext()
+    Packages = Packages.getByName("/singletons/com.sun.star.deployment.PackageInformationProvider")
+    Runner = Packages.getPackageLocation("vnd.basicaddonbuilder.libreplot") &amp; "/python/render.py"
+    PythonArguments = "-E -s " &amp; Chr(34) &amp; ConvertFromURL(Runner) &amp; Chr(34) &amp; " " &amp; _
+        Chr(34) &amp; NormalizeURL(PathConfig.Item("pythonfile")) &amp; Chr(34) &amp; " " &amp; _
+        Chr(34) &amp; NormalizeURL(PathConfig.Item("status")) &amp; Chr(34) &amp; " " &amp; _
+        Chr(34) &amp; NormalizeURL(PathConfig.Item("output")) &amp; Chr(34)
+    Shell(GraphicConfig.Item("pyexec"), 2, PythonArguments, True)
+    Status = ReadFileContent(PathConfig.Item("status"))
+    If Status = "SUCCESS" Then
+        Args(0).Name = "URL"
+        Args(0).Value = PathConfig.Item("output")
+        Provider = CreateUnoService("com.sun.star.graphic.GraphicProvider")
+        Image = Provider.queryGraphic(Args())
+        If IsNull(Image) Then
+            Status = "Python did not create a readable image."
+        Else
+            If Image.getType() = 0 Then
+                Status = "Python did not create a readable image."
+            Else
+                GetImage(PathConfig.Item("output"))
+            End If
+        End If
+    End If
+    RenderConfiguredFigure = Status
+    Exit Function
+Failed:
+    RenderConfiguredFigure = "Could not render the figure: " &amp; Error$
 End Function
 
 
