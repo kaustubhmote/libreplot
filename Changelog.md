@@ -4,6 +4,25 @@ Record user-visible and maintenance changes here when they are committed.
 
 ## 0.9-dev
 
+### Fixed
+
+- Reject failed, timed-out, missing, or invalid render output before changing a
+  document figure. Use separate files for each render and capture Python errors.
+- Update Impress figures in place, preserving custom names and rotation. Group
+  figure changes for undo and redo, including position and size.
+- Decode file URLs and escape paths used in Python scripts and process arguments.
+- Store versioned metadata that supports delimiter characters in source code.
+  Validate metadata before restoring settings and continue reading legacy figures.
+- Apply the DPI setting through `DPI` in the default save command, and make Reset
+  Position restore the default Impress coordinates.
+- Validate dialog inputs before applying settings, correct aspect-ratio controls,
+  and keep the editor open when rendering fails.
+
+### Added
+
+- Add regression tests for render failures, metadata validation, special characters
+  in paths, dialog controls, DPI, and undoable Impress geometry.
+
 ## 0.8
 
 ### Added

@@ -1,11 +1,12 @@
 # Review the improvement branches
 
 The five branches form a stack. Each branch starts at the preceding branch and
-adds one commit. `master` remains at `d4efd28`. Nothing has been merged or pushed.
+adds one commit. They were combined in `codex/combined-review` and approved for
+merging into `master` for `0.9-dev`. The original review base is `d4efd28`.
 
 | Branch | Compare against | Change |
 | --- | --- | --- |
-| `codex/render-failure-safety` | `master` | Isolate render files, capture Python failures and timeouts, and validate images before insertion. |
+| `codex/render-failure-safety` | `d4efd28` | Isolate render files, capture Python failures and timeouts, and validate images before insertion. |
 | `codex/preserve-impress-graphics` | `codex/render-failure-safety` | Update existing Impress shapes, preserve their names and rotation, and group edits for undo. |
 | `codex/portable-render-paths` | `codex/preserve-impress-graphics` | Decode file URLs and escape Python paths and process arguments. |
 | `codex/versioned-graphic-metadata` | `codex/portable-render-paths` | Store length-prefixed, versioned metadata and validate it before restoring settings. Read legacy metadata. |
@@ -20,7 +21,7 @@ git diff codex/versioned-graphic-metadata..codex/consistent-dialog-controls
 To review all five changes, run:
 
 ```sh
-git diff master..codex/consistent-dialog-controls
+git diff d4efd28..codex/consistent-dialog-controls
 ```
 
 ## Validation
