@@ -150,14 +150,17 @@ End Function
 
 
 Sub ReplaceGraphicContent(oGraphic as Variant, filepath as String)
-	'Load a generated image into an existing Writer text graphic.
-	Dim oGraphicProvider as Variant
+	'Validate the replacement before changing either a text graphic or a shape.
+	Dim oGraphicProvider as Variant, Replacement As Variant
 	Dim args(0) as new com.sun.star.beans.PropertyValue
 
 	args(0).Name = "URL"
 	args(0).Value = ConvertToURL(filepath)
 	oGraphicProvider = createUnoService("com.sun.star.graphic.GraphicProvider")
-	oGraphic.Graphic = oGraphicProvider.queryGraphic(args())
+	Replacement = oGraphicProvider.queryGraphic(args())
+    If IsNull(Replacement) Then Err.Raise 1000, "ReplaceGraphicContent", "The replacement is not a readable image."
+    If Replacement.getType() = 0 Then Err.Raise 1000, "ReplaceGraphicContent", "The replacement is not a readable image."
+    oGraphic.Graphic = Replacement
 End Sub
 
 

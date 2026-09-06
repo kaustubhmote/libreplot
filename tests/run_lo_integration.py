@@ -275,7 +275,7 @@ def validate_saved_graphic(
             frames = [
                 frame
                 for frame in root.iter(f"{{{DRAW_NAMESPACE}}}frame")
-                if frame.get(f"{{{DRAW_NAMESPACE}}}name") == "Libreplot Graphic"
+                if frame.findtext(f"{{{SVG_NAMESPACE}}}title") == "Libreplot Graphic"
             ]
             if len(frames) != 1:
                 raise IntegrationError(

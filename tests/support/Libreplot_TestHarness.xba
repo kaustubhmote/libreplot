@@ -114,6 +114,7 @@ Sub TestImpressEditing()
     Dim oPosition As Variant
     Dim oInitialSize As Variant
     Dim oFinalSize As Variant
+    Dim BeforeDescription As String, Undo As Variant
 
     TestStage = "impress:create"
     oDocument = StarDesktop.loadComponentFromURL("private:factory/simpress", "_blank", 0, Array())
@@ -155,6 +156,13 @@ Sub TestImpressEditing()
     Check(GraphicConfig.Item("xpos") = 1800, "Impress did not restore the initial X position")
     Check(GraphicConfig.Item("ypos") = 1800, "Impress did not restore the initial Y position")
 
+    oGraphic.Name = "Keep this figure name"
+    oGraphic.RotateAngle = 1700
+    BeforeDescription = oGraphic.Description
+    TestStage = "impress:invalid-replacement"
+    Check(TestInvalidReplacement(oGraphic), "Invalid replacement did not fail")
+    Check(oGraphic.Description = BeforeDescription, "Invalid replacement changed metadata")
+    Check(CountGraphicShapes(oPage) = 1, "Invalid replacement removed the existing graphic")
     ConfigureEditedPlot()
     GraphicConfig.ReplaceItem("edit_mode", True)
     GraphicConfig.ReplaceItem("xpos", 9800)
@@ -174,6 +182,18 @@ Sub TestImpressEditing()
     Check(oFinalSize.Height = 3800, "Impress edit did not set the graphic height")
     Check(oImpressGraphic.Title = "Libreplot Graphic", "Impress edit did not set the graphic title")
     Check(InStr(oImpressGraphic.Description, "LIBREPLOT EDITED") &gt; 0, "Impress edit did not store the edited plot code")
+    Check(oImpressGraphic.Name = "Keep this figure name", "Edit replaced the existing shape")
+    Check(oImpressGraphic.RotateAngle = 1700, "Edit lost the shape rotation")
+    TestStage = "impress:undo-edit"
+    Undo = oDocument.getUndoManager()
+    Undo.undo()
+    Check(oImpressGraphic.Description = BeforeDescription, "One undo did not restore the original metadata")
+    Undo.redo()
+    Check(InStr(oImpressGraphic.Description, "LIBREPLOT EDITED") &gt; 0, "Redo did not restore the edit")
+    'Keep the saved XML geometry assertions independent of rotation transforms.
+    oImpressGraphic.RotateAngle = 0
+    oImpressGraphic.setPosition(oPosition)
+    oImpressGraphic.setSize(oFinalSize)
     TestStage = "impress:store-final"
     StoreDocument(oDocument, ImpressDocumentPath, "impress8")
     oDocument.CurrentController.select(oImpressGraphic)
@@ -182,6 +202,16 @@ Sub TestImpressEditing()
     ImpressResult = "pass"
     If Not KeepDocumentsOpen Then oDocument.close(True)
 End Sub
+
+
+Function TestInvalidReplacement(Existing As Variant) As Boolean
+    On Error GoTo ExpectedFailure
+    ReplaceGraphicContent(Existing, PathConfig.Item("tmp") &amp; "missing-image.png")
+    TestInvalidReplacement = False
+    Exit Function
+ExpectedFailure:
+    TestInvalidReplacement = True
+End Function
 
 
 Sub TestFailedRenders(oDocument As Variant, Existing As Variant)

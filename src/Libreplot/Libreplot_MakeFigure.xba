@@ -162,71 +162,64 @@ End Sub
 
 
 
-Sub GetImage(filepath as String)
-    'Get the Image and Paste into the Slide
+Sub GetImage(filepath As String)
+    On Error GoTo Failed
+    Dim oDoc As Variant, oDocCtrl As Variant, oDispatcher As Variant
+    Dim Undo As Variant, InContext As Boolean, Changed As Boolean
+    Dim IsWriter As Boolean, FailureMessage As String
+    Dim oPosition As Variant, oShapeSize As Variant
 
-	Dim oDoc as Variant, oDocCtrl as Variant, oDispatcher as Variant
+    oDoc = ThisComponent
+    oDocCtrl = oDoc.getCurrentController()
+    oDispatcher = CreateUnoService("com.sun.star.frame.DispatchHelper")
+    IsWriter = oDoc.supportsService("com.sun.star.text.TextDocument")
+    Undo = oDoc.getUndoManager()
+    Undo.enterUndoContext("LibrePlot figure")
+    InContext = True
 
-	oDoc = ThisComponent
-	oDocCtrl = oDoc.getCurrentController()
-	oDispatcher = createUnoService("com.sun.star.frame.DispatchHelper")
-	Dim IsWriter as Boolean
-	IsWriter = oDoc.supportsService("com.sun.star.text.TextDocument")
-
-	' Impress replaces the selected shape. Writer updates its existing text graphic.
-	If GraphicConfig.Item("edit_mode") = True And IsWriter = False Then
-		oDispatcher.executeDispatch( oDocCtrl.Frame, ".uno:Delete", "", 0, Array())
-	End If
-
-	If GraphicConfig.Item("edit_mode") = True And IsWriter = True Then
-		ReplaceGraphicContent(oGraphic, filepath)
-		oDocCtrl.select(oGraphic)
-	Else
-		ImportGraphic(filepath)
-		oGraphic = GetSelectedGraphic(oDocCtrl)
-	End If
-	oGraphic.Name = "Libreplot Graphic"
-
-	' Writer positions text graphics through their anchor. Keep the insertion position.
-	If IsWriter = False Then
-		Dim oPosition as Variant
-		oPosition = createUnoStruct( "com.sun.star.awt.Point" )
-
-		oPosition.X = GraphicConfig.Item("xpos")
-		oPosition.Y = GraphicConfig.Item("ypos")
-		oGraphic.setPosition(oPosition)
-	End If
-
-
-	if GraphicConfig.Item("edit_mode") = True Then
-	Dim oShapeSize as Variant
-		oShapeSize = createUnoStruct("com.sun.star.awt.Size")
-	oShapeSize.Width = GraphicConfig.Item("width")
-	oShapeSize.Height = GraphicConfig.Item("height")
-	oGraphic.setSize(oShapeSize)
+    If GraphicConfig.Item("edit_mode") = True Then
+        'Both Writer and Impress support replacing the graphic on the existing object.
+        ReplaceGraphicContent(oGraphic, filepath)
+        Changed = True
+        oDocCtrl.select(oGraphic)
+    Else
+        ImportGraphic(filepath)
+        oGraphic = GetSelectedGraphic(oDocCtrl)
+        Changed = True
+        oGraphic.Name = "Libreplot Graphic"
     End If
 
+    If IsWriter = False Then
+        oPosition = CreateUnoStruct("com.sun.star.awt.Point")
+        oPosition.X = GraphicConfig.Item("xpos")
+        oPosition.Y = GraphicConfig.Item("ypos")
+        oGraphic.setPosition(oPosition)
+    End If
 
+    If GraphicConfig.Item("edit_mode") = True Then
+        oShapeSize = CreateUnoStruct("com.sun.star.awt.Size")
+        oShapeSize.Width = GraphicConfig.Item("width")
+        oShapeSize.Height = GraphicConfig.Item("height")
+        oGraphic.setSize(oShapeSize)
+    End If
+    SetGraphicAttributes(oGraphic)
 
-	' Set image attributes for further editing
-	SetGraphicAttributes(oGraphic)
-
-	' Keep the existing Writer text graphic and its anchor when editing.
-	If IsWriter = False Or GraphicConfig.Item("edit_mode") = False Then
-		oDispatcher.executeDispatch( oDocCtrl.Frame, ".uno:Cut", "", 0, Array())
-		oDispatcher.executeDispatch( oDocCtrl.Frame, ".uno:Paste", "", 0, Array())
-	End If
-
-
-	WriteHistory()
-
-	' kill file access
-	'Dim oFileAccess as Variant
-	'oFileAccess = createUnoService("com.sun.star.ucb.SimpleFileAccess")
-	'If oFileAccess.exists( fURL ) Then oFileAccess.kill( fURL )
-	'If oFileAccess.exists( cURL ) Then oFileAccess.kill( cURL )
-	'If oFileAccess.exists( eURL ) Then oFileAccess.kill( eURL )
-
+    'The initial insertion needs an embedded copy. Edits keep the existing object.
+    If GraphicConfig.Item("edit_mode") = False Then
+        oDispatcher.executeDispatch(oDocCtrl.Frame, ".uno:Cut", "", 0, Array())
+        oDispatcher.executeDispatch(oDocCtrl.Frame, ".uno:Paste", "", 0, Array())
+    End If
+    Undo.leaveUndoContext()
+    InContext = False
+    WriteHistory()
+    Exit Sub
+Failed:
+    FailureMessage = Error$
+    If InContext Then
+        Undo.leaveUndoContext()
+        If Changed Then Undo.undo()
+    End If
+    Err.Raise 1000, "GetImage", FailureMessage
 End Sub
 
 

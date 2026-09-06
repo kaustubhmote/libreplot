@@ -231,7 +231,8 @@ class LibreOfficeIntegrationTests(unittest.TestCase):
     xmlns:svg="{RUNNER.SVG_NAMESPACE}"
     xmlns:xlink="{RUNNER.XLINK_NAMESPACE}">
   <office:body><office:text>
-    <draw:frame draw:name="Libreplot Graphic" svg:x="3.8583in" svg:y="2.0472in" svg:width="2.9921in" svg:height="1.4961in">
+    <draw:frame draw:name="Custom figure name" svg:x="3.8583in" svg:y="2.0472in" svg:width="2.9921in" svg:height="1.4961in">
+      <svg:title>Libreplot Graphic</svg:title>
       <draw:image xlink:href="Pictures/replacement.png"/>
     </draw:frame>
   </office:text></office:body>

@@ -58,3 +58,7 @@ They cover syntax errors after a successful run, missing output, tracebacks,
 nonzero exits, and timeouts. The LibreOffice harness also checks that syntax
 errors, missing output, invalid images, and missing interpreters leave an
 existing Writer figure unchanged.
+
+Impress editing also checks that the figure's name and rotation survive an edit,
+that unreadable replacements leave the original shape intact, and that one undo
+and redo restore the original and edited metadata.

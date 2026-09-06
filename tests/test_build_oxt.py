@@ -90,7 +90,7 @@ class BuildOxtTests(unittest.TestCase):
                 )
                 self.assertIn("oDocCtrl.select(oGraphic)", make_figure_module)
                 self.assertIn(
-                    'If IsWriter = False Or GraphicConfig.Item("edit_mode") = False Then',
+                    'If GraphicConfig.Item("edit_mode") = False Then',
                     make_figure_module,
                 )
                 self.assertIn(
