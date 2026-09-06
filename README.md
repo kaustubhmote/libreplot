@@ -36,3 +36,9 @@ LibrePlot also provides:
 LibrePlot stores its configuration and temporary files in the LibreOffice user directory under `Libreplot/`. The user director in Linux is usually `~/.config/libreoffice/4/user`
 
 See [the architecture overview](docs/architecture.md) for the extension internals. See [build instructions](build/README.md) to package an OXT, and [test instructions](tests/README.md) to run the test suite.
+
+The DPI control supplies the `DPI` variable used by the default save command.
+Custom save commands can use `dpi=DPI` or choose their own explicit resolution.
+Figure sizes and coordinates use hundredths of a millimeter. In Impress,
+**Reset Position** places the figure at X=7000 and Y=4000. Writer uses the graphic's
+anchor instead. Failed runs leave the editor open so you can correct the code.

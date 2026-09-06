@@ -72,3 +72,8 @@ Metadata checks cover source containing `§`, quotes, backslashes, and Unicode
 through a document save/reopen cycle. They also cover legacy descriptions,
 invalid lengths, unsupported versions, and truncated metadata without changing
 the active configuration.
+
+The harness loads the actual editor controls without opening a modal dialog.
+It rejects invalid DPI, dimensions, and formats, then renders a 2-by-1-inch PNG
+at 200 DPI and checks that it contains 400-by-200 pixels. Impress also exercises
+Reset Position and undoes that change before saving the final fixture.

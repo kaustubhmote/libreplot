@@ -78,7 +78,7 @@ Sub CreateGraphicConfig
 	GraphicConfig.add("set_width", False)
 	GraphicConfig.add("reset_position", False)
 	GraphicConfig.add("maintain_aspect", True)
-	GraphicConfig.add("save_command", "fig.savefig(OUTPUT, dpi=100, bbox_inches='tight', transparent=True)")
+	GraphicConfig.add("save_command", "fig.savefig(OUTPUT, dpi=DPI, bbox_inches='tight', transparent=True)")
 	GraphicConfig.add("created", " ")
 	GraphicConfig.add("modified", " ")
 	GraphicConfig.add("edit_mode", False)
@@ -172,6 +172,18 @@ Function DecodeGraphicMetadata(ByVal Content As String) As Variant
     Exit Function
 InvalidMetadata:
     DecodeGraphicMetadata = Empty
+End Function
+
+
+
+Function ModernSaveCommand(ByVal Command As String) As String
+    Dim Legacy As String
+    Legacy = "fig.savefig(OUTPUT, dpi=100, bbox_inches='tight', transparent=True)"
+    If Command = Legacy Or Command = Replace(Legacy, "'", Chr(34)) Then
+        ModernSaveCommand = "fig.savefig(OUTPUT, dpi=DPI, bbox_inches='tight', transparent=True)"
+    Else
+        ModernSaveCommand = Command
+    End If
 End Function
 
 

@@ -64,6 +64,7 @@ Function GenPythonCode(ByVal Code As String) As String
 	SitePackagesPaths = "    import matplotlib" &amp; chr(10) &amp;_
 	                   "    matplotlib.rc_file(" &amp; PythonStringLiteral(MatplotlibrcPath) &amp; ")" &amp; chr(10)
 
+    SitePackagesPaths = SitePackagesPaths &amp; "    DPI = " &amp; CStr(CLng(GraphicConfig.Item("dpi"))) &amp; Chr(10)
     SitePackagesPaths = SitePackagesPaths &amp; "    OUTPUT = " &amp; PythonStringLiteral(NormalizeURL(PathConfig.Item("output"))) &amp; chr(10)
 
 	'Combine all code fragments
@@ -136,30 +137,28 @@ Failed:
 End Function
 
 
-Sub MakeFiles()
-	'Read the dialog and prepare the Python file for the external editor.
-	ReadDialog()
-	WriteFigureScript()
-End Sub
+Function MakeFiles() As Boolean
+    Dim Status As String
+    Status = ReadDialog()
+    If Status &lt;&gt; "" Then
+        MsgBox Status
+        Exit Function
+    End If
+    WriteFigureScript()
+    MakeFiles = True
+End Function
 
 
 Sub ExecPython()
-	'Generate and insert the figure requested by the dialog.
-	Dim Status as String
-	Dim ErrorMsg as String
-
-	ReadDialog()
-	Status = RenderConfiguredFigure()
-	LPDialog.endExecute()
-
-	If Status &lt;&gt; "SUCCESS" Then
-		ErrorMsg = "The python code for generating the figure failed to execute properly" &amp; chr(10) &amp;_
-			   "The following error message was generated:" &amp; chr(10) &amp; chr(10) &amp;_
-			   Status
-		MsgBox(ErrorMsg)
-	End If
+    Dim Status As String
+    Status = ReadDialog()
+    If Status = "" Then Status = RenderConfiguredFigure()
+    If Status = "SUCCESS" Then
+        LPDialog.endExecute()
+    Else
+        MsgBox Status
+    End If
 End Sub
-
 
 
 Sub GetImage(filepath As String)
@@ -168,6 +167,10 @@ Sub GetImage(filepath As String)
     Dim Undo As Variant, InContext As Boolean, Changed As Boolean
     Dim IsWriter As Boolean, FailureMessage As String
     Dim oPosition As Variant, oShapeSize As Variant
+    Dim Transform(3) As New com.sun.star.beans.PropertyValue
+    Dim Rotation(2) As New com.sun.star.beans.PropertyValue
+    Dim MoveTo(1) As New com.sun.star.beans.PropertyValue
+    Dim OriginalAngle As Long
 
     oDoc = ThisComponent
     oDocCtrl = oDoc.getCurrentController()
@@ -191,12 +194,50 @@ Sub GetImage(filepath As String)
 
     If IsWriter = False Then
         oPosition = CreateUnoStruct("com.sun.star.awt.Point")
-        oPosition.X = GraphicConfig.Item("xpos")
-        oPosition.Y = GraphicConfig.Item("ypos")
-        oGraphic.setPosition(oPosition)
+        If GraphicConfig.Item("reset_position") Then
+            oPosition.X = 7000
+            oPosition.Y = 4000
+        Else
+            oPosition.X = GraphicConfig.Item("xpos")
+            oPosition.Y = GraphicConfig.Item("ypos")
+        End If
+        oShapeSize = oGraphic.getSize()
+        If GraphicConfig.Item("edit_mode") Then
+            oShapeSize.Width = GraphicConfig.Item("width")
+            oShapeSize.Height = GraphicConfig.Item("height")
+        End If
+        'Resize in the shape's unrotated axes to avoid introducing shear.
+        OriginalAngle = oGraphic.RotateAngle
+        Rotation(0).Name = "TransformRotationAngle"
+        Rotation(0).Value = CLng(0)
+        Rotation(1).Name = "TransformRotationX"
+        Rotation(1).Value = CLng(oGraphic.Position.X + oGraphic.Size.Width / 2)
+        Rotation(2).Name = "TransformRotationY"
+        Rotation(2).Value = CLng(oGraphic.Position.Y + oGraphic.Size.Height / 2)
+        If OriginalAngle &lt;&gt; 0 Then oDispatcher.executeDispatch(oDocCtrl.Frame, ".uno:TransformDialog", "", 0, Rotation())
+        Transform(0).Name = "TransformPosX"
+        Transform(0).Value = CLng(oPosition.X)
+        Transform(1).Name = "TransformPosY"
+        Transform(1).Value = CLng(oPosition.Y)
+        Transform(2).Name = "TransformWidth"
+        Transform(2).Value = CLng(oShapeSize.Width)
+        Transform(3).Name = "TransformHeight"
+        Transform(3).Value = CLng(oShapeSize.Height)
+        oDispatcher.executeDispatch(oDocCtrl.Frame, ".uno:TransformDialog", "", 0, Transform())
+        If OriginalAngle &lt;&gt; 0 Then
+            Rotation(0).Value = OriginalAngle
+            Rotation(1).Value = CLng(oGraphic.Position.X + oGraphic.Size.Width / 2)
+            Rotation(2).Value = CLng(oGraphic.Position.Y + oGraphic.Size.Height / 2)
+            oDispatcher.executeDispatch(oDocCtrl.Frame, ".uno:TransformDialog", "", 0, Rotation())
+            MoveTo(0).Name = "TransformPosX"
+            MoveTo(0).Value = CLng(oPosition.X)
+            MoveTo(1).Name = "TransformPosY"
+            MoveTo(1).Value = CLng(oPosition.Y)
+            oDispatcher.executeDispatch(oDocCtrl.Frame, ".uno:TransformDialog", "", 0, MoveTo())
+        End If
     End If
 
-    If GraphicConfig.Item("edit_mode") = True Then
+    If GraphicConfig.Item("edit_mode") = True And IsWriter Then
         oShapeSize = CreateUnoStruct("com.sun.star.awt.Size")
         oShapeSize.Width = GraphicConfig.Item("width")
         oShapeSize.Height = GraphicConfig.Item("height")
@@ -241,7 +282,7 @@ End Sub
 
 Sub OpenExternalEditor()
 	'Opens the code in a external editor
-    MakeFiles()
+    If Not MakeFiles() Then Exit Sub
     'MsgBox NormalizeURL(PathConfig.Item("pythonfile"))
 
     Shell(LibreplotConfig.Item("editor"), 0, QuoteProcessArgument(NormalizeURL(PathConfig.Item("pythonfile"))), True)

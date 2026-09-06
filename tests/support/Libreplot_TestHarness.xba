@@ -129,6 +129,7 @@ Sub TestWriterEditing()
     TestMetadata(oGraphic)
 
     TestFailedRenders(oDocument, oGraphic)
+    TestDialogControls()
     ConfigureEditedPlot()
     GraphicConfig.ReplaceItem("edit_mode", True)
     GraphicConfig.ReplaceItem("width", 4700)
@@ -158,6 +159,7 @@ Sub TestImpressEditing()
     Dim oInitialSize As Variant
     Dim oFinalSize As Variant
     Dim BeforeDescription As String, Undo As Variant
+    Dim BeforePosition As Variant, BeforeSize As Variant, Restored As Variant
 
     TestStage = "impress:create"
     oDocument = StarDesktop.loadComponentFromURL("private:factory/simpress", "_blank", 0, Array())
@@ -202,6 +204,8 @@ Sub TestImpressEditing()
     oGraphic.Name = "Keep this figure name"
     oGraphic.RotateAngle = 1700
     BeforeDescription = oGraphic.Description
+    BeforePosition = oGraphic.getPosition()
+    BeforeSize = oGraphic.getSize()
     TestStage = "impress:invalid-replacement"
     Check(TestInvalidReplacement(oGraphic), "Invalid replacement did not fail")
     Check(oGraphic.Description = BeforeDescription, "Invalid replacement changed metadata")
@@ -227,15 +231,33 @@ Sub TestImpressEditing()
     Check(InStr(oImpressGraphic.Description, "LIBREPLOT EDITED") &gt; 0, "Impress edit did not store the edited plot code")
     Check(oImpressGraphic.Name = "Keep this figure name", "Edit replaced the existing shape")
     Check(oImpressGraphic.RotateAngle = 1700, "Edit lost the shape rotation")
+    Check(oImpressGraphic.ShearAngle = 0, "Resizing introduced shear")
     TestStage = "impress:undo-edit"
     Undo = oDocument.getUndoManager()
     Undo.undo()
     Check(oImpressGraphic.Description = BeforeDescription, "One undo did not restore the original metadata")
+    Restored = oImpressGraphic.getPosition()
+    Check(Restored.X = BeforePosition.X And Restored.Y = BeforePosition.Y, "Undo did not restore figure position")
+    Restored = oImpressGraphic.getSize()
+    Check(Restored.Width = BeforeSize.Width And Restored.Height = BeforeSize.Height, "Undo did not restore figure size")
     Undo.redo()
     Check(InStr(oImpressGraphic.Description, "LIBREPLOT EDITED") &gt; 0, "Redo did not restore the edit")
-    'Keep the saved XML geometry assertions independent of rotation transforms.
+    TestStage = "impress:reset-position"
+    GraphicConfig.ReplaceItem("reset_position", True)
+    GetImage(PathConfig.Item("output"))
+    oPosition = oImpressGraphic.getPosition()
+    Check(oPosition.X = 7000 And oPosition.Y = 4000, "Reset Position did not use the default coordinates")
+    Undo.undo()
+    GraphicConfig.ReplaceItem("reset_position", False)
+    Restored = oImpressGraphic.getPosition()
+    Check(Restored.X = 9800 And Restored.Y = 5200, "Undo did not restore position after reset")
+    'Keep saved XML geometry checks independent of rotation transforms.
     oImpressGraphic.RotateAngle = 0
+    oPosition.X = 9800
+    oPosition.Y = 5200
     oImpressGraphic.setPosition(oPosition)
+    oFinalSize.Width = 7600
+    oFinalSize.Height = 3800
     oImpressGraphic.setSize(oFinalSize)
     TestStage = "impress:store-final"
     StoreDocument(oDocument, ImpressDocumentPath, "impress8")
@@ -244,6 +266,49 @@ Sub TestImpressEditing()
 
     ImpressResult = "pass"
     If Not KeepDocumentsOpen Then oDocument.close(True)
+End Sub
+
+
+Sub TestDialogControls()
+    Dim Status As String, Before As String
+    TestStage = "dialog:validation"
+    BasicLibraries.LoadLibrary("Tools")
+    LPDialog = LoadDialog("Libreplot", "Libreplot_GUI")
+    GraphicConfig.ReplaceItem("pycode", InitialPlotCode())
+    GraphicConfig.ReplaceItem("save_command", "fig.savefig(OUTPUT, dpi=DPI)")
+    PopulateDialog()
+    Check(LPDialog.GetControl("set_height").State = 1, "Height checkbox has an invalid state")
+    Check(LPDialog.GetControl("set_width").State = 1, "Width checkbox has an invalid state")
+    Before = GraphicConfig.Item("pycode")
+    LPDialog.GetControl("pycode").setText("do not apply invalid settings")
+    LPDialog.GetControl("dpi").setText("0")
+    Status = ReadDialog()
+    Check(Status &lt;&gt; "", "Zero DPI was accepted")
+    Check(GraphicConfig.Item("pycode") = Before, "Invalid input partially changed configuration")
+    LPDialog.GetControl("dpi").setText("not a number")
+    Check(ValidateDialog() &lt;&gt; "", "Nonnumeric DPI was accepted")
+    LPDialog.GetControl("dpi").setText("100.5")
+    Check(ValidateDialog() &lt;&gt; "", "Fractional DPI was accepted")
+    LPDialog.GetControl("dpi").setText("200")
+    LPDialog.GetControl("height").setText("-1")
+    Check(ValidateDialog() &lt;&gt; "", "Negative size was accepted")
+    LPDialog.GetControl("height").setText("Auto")
+    LPDialog.GetControl("width").setText("Auto")
+    Check(ValidateDialog() &lt;&gt; "", "Two automatic dimensions were accepted")
+    LPDialog.GetControl("height").setText("2300")
+    LPDialog.GetControl("width").setText("4700")
+    LPDialog.GetControl("filetype").setText("bad")
+    Check(ValidateDialog() &lt;&gt; "", "Unsupported format was accepted")
+    LPDialog.GetControl("filetype").setText("png")
+    LPDialog.GetControl("pycode").setText("import matplotlib.pyplot as plt" &amp; Chr(10) &amp; "fig = plt.figure(figsize=(2, 1))")
+    LPDialog.GetControl("save_command").setText("fig.savefig(OUTPUT, dpi=DPI)" &amp; Chr(10) &amp; "from PIL import Image" &amp; Chr(10) &amp; "assert Image.open(OUTPUT).size == (400, 200)")
+    Check(ReadDialog() = "", "Valid dialog values were rejected")
+    TestStage = "dialog:dpi-render"
+    RenderOrFail()
+    Check(GraphicConfig.Item("dpi") = 200, "DPI control was not applied")
+    Check(ModernSaveCommand("fig.savefig(OUTPUT, dpi=100, bbox_inches='tight', transparent=True)") = "fig.savefig(OUTPUT, dpi=DPI, bbox_inches='tight', transparent=True)", "Legacy default save command was not migrated")
+    Check(ModernSaveCommand("custom_save(dpi=100)") = "custom_save(dpi=100)", "Custom save command was changed")
+    LPDialog.dispose()
 End Sub
 
 
@@ -341,6 +406,7 @@ Sub RenderOrFail()
     Dim Status As String
     Dim oFileAccess As Variant
 
+    WriteResult("running", "")
     Status = RenderConfiguredFigure()
     Check(Status = "SUCCESS", "Matplotlib rendering failed at " &amp; TestStage &amp; ": " &amp; Status)
     oFileAccess = CreateUnoService("com.sun.star.ucb.SimpleFileAccess")

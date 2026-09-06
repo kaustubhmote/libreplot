@@ -19,7 +19,6 @@ Sub StartDialog()
 
 	Dim SelType as String
 	Dim oDoc as Variant, oDocCtrl as Variant
-	Dim CurrentHistoryNum as Integer
 
 
 	oDoc = ThisComponent
@@ -67,10 +66,73 @@ Function CheckSelectionType( oDocCtrl )
 End Function
 
 
-Sub ReadDialog()
+Function ValidateDialog() As String
+    On Error GoTo InvalidNumber
+    Dim Value As String, Number As Double, Field As Variant
+    Value = LCase(Trim(LPDialog.GetControl("filetype").Text))
+    If Value &lt;&gt; "png" And Value &lt;&gt; "svg" And Value &lt;&gt; "gif" Then
+        ValidateDialog = "Choose PNG, SVG, or GIF."
+        Exit Function
+    End If
+    If Trim(LPDialog.GetControl("pyexec").Text) = "" Then
+        ValidateDialog = "Choose a Python executable before running the figure."
+        Exit Function
+    End If
+    Value = LPDialog.GetControl("dpi").Text
+    If Not IsNumeric(Value) Then GoTo InvalidDPI
+    Number = CDbl(Value)
+    If Number &lt; 1 Or Number &gt; 2147483647 Or Number &lt;&gt; Fix(Number) Then GoTo InvalidDPI
+    If Not ThisComponent.supportsService("com.sun.star.text.TextDocument") Then
+        For Each Field In Array("figxpos", "figypos")
+            Value = LPDialog.GetControl(Field).Text
+            If Not IsNumeric(Value) Then GoTo InvalidNumber
+            Number = CDbl(Value)
+            If Abs(Number) &gt; 2147483647 Then GoTo InvalidNumber
+        Next Field
+    End If
+    If GraphicConfig.Item("edit_mode") Then
+        For Each Field In Array("height", "width")
+            Value = LPDialog.GetControl(Field).Text
+            If Value &lt;&gt; "Auto" Then
+                If Not IsNumeric(Value) Then GoTo InvalidSize
+                Number = CDbl(Value)
+                If Number &lt; 1 Or Number &gt; 2147483647 Then GoTo InvalidSize
+            End If
+        Next Field
+        If LPDialog.GetControl("height").Text = "Auto" And LPDialog.GetControl("width").Text = "Auto" Then GoTo InvalidSize
+        If GraphicConfig.Item("aspect") &lt;= 0 Then GoTo InvalidSize
+        If LPDialog.GetControl("height").Text = "Auto" Then
+            Number = CDbl(LPDialog.GetControl("width").Text) / GraphicConfig.Item("aspect")
+            If Number &lt; 1 Or Number &gt; 2147483647 Then GoTo InvalidSize
+        End If
+        If LPDialog.GetControl("width").Text = "Auto" Then
+            Number = CDbl(LPDialog.GetControl("height").Text) * GraphicConfig.Item("aspect")
+            If Number &lt; 1 Or Number &gt; 2147483647 Then GoTo InvalidSize
+        End If
+    End If
+    ValidateDialog = ""
+    Exit Function
+InvalidDPI:
+    ValidateDialog = "DPI must be a positive whole number."
+    Exit Function
+InvalidSize:
+    ValidateDialog = "Enter a positive size for at least one dimension. Sizes use 1/100 mm."
+    Exit Function
+InvalidNumber:
+    ValidateDialog = "Enter valid numeric dimensions and coordinates in 1/100 mm."
+End Function
+
+
+Function ReadDialog() As String
+    Dim Validation As String
+    Validation = ValidateDialog()
+    If Validation &lt;&gt; "" Then
+        ReadDialog = Validation
+        Exit Function
+    End If
 	GraphicConfig.ReplaceItem("pycode", LPDialog.GetControl("pycode").Text)
-	GraphicConfig.ReplaceItem("type", LPDialog.GetControl("filetype").Text)
-	GraphicConfig.ReplaceItem("dpi", LPDialog.GetControl("dpi").Text)
+	GraphicConfig.ReplaceItem("type", LCase(Trim(LPDialog.GetControl("filetype").Text)))
+	GraphicConfig.ReplaceItem("dpi", CLng(LPDialog.GetControl("dpi").Text))
 	GraphicConfig.ReplaceItem("pyexec", LPDialog.GetControl("pyexec").Text)
 	GraphicConfig.ReplaceItem("xpos", LPDialog.GetControl("figxpos").Text)
 	GraphicConfig.ReplaceItem("ypos", LPDialog.GetControl("figypos").Text)
@@ -79,12 +141,12 @@ Sub ReadDialog()
 		If LPDialog.GetControl("height").Text &lt;&gt; "Auto" Then
 			GraphicConfig.ReplaceItem("height", LPDialog.GetControl("height").Text)
 		Else
-			GraphicConfig.ReplaceItem("height", CInt(CDbl(LPDialog.GetControl("width").Text) / GraphicConfig.Item("aspect")))
+			GraphicConfig.ReplaceItem("height", CLng(CDbl(LPDialog.GetControl("width").Text) / GraphicConfig.Item("aspect")))
 		End If
 		If LPDialog.GetControl("width").Text &lt;&gt; "Auto" Then
 			GraphicConfig.ReplaceItem("width", LPDialog.GetControl("width").Text)
 		Else
-			GraphicConfig.ReplaceItem("width",  CInt(CDbl(LPDialog.GetControl("height").Text) * GraphicConfig.Item("aspect")))
+			GraphicConfig.ReplaceItem("width",  CLng(CDbl(LPDialog.GetControl("height").Text) * GraphicConfig.Item("aspect")))
 		End If
 	End If
 
@@ -94,7 +156,8 @@ Sub ReadDialog()
 	GraphicConfig.ReplaceItem("modified", "")
 
 	PathConfig.ReplaceItem("output", PathConfig.Item("tmp") &amp; "output." &amp; GraphicConfig.Item("type"))
-End Sub
+    ReadDialog = ""
+End Function
 
 
 Sub PopulateDialog()
@@ -108,8 +171,8 @@ Sub PopulateDialog()
 	If GraphicConfig.Item("edit_mode") = True Then
 		LPDialog.GetControl("height").setText(GraphicConfig.Item("height"))
 		LPDialog.GetControl("width").setText(GraphicConfig.Item("width"))
-		LPDialog.GetControl("set_height").setState(GraphicConfig.Item("height"))
-		LPDialog.GetControl("set_width").setState(GraphicConfig.Item("width"))
+		LPDialog.GetControl("set_height").setState(1)
+		LPDialog.GetControl("set_width").setState(1)
 		'MsgBox LPDialog.GetControl("maintain_aspect").State
 		LPDialog.GetControl("maintain_aspect").setState(False)
 		'MsgBox LPDialog.GetControl("maintain_aspect").State
@@ -128,7 +191,12 @@ Sub PopulateDialog()
 
 
 	LPDialog.GetControl("reset_position").setState(GraphicConfig.Item("reset_position"))
-	LPDialog.GetControl("save_command").setText(GraphicConfig.Item("save_command"))
+    LPDialog.GetControl("save_command").setText(ModernSaveCommand(GraphicConfig.Item("save_command")))
+    Dim IsWriter As Boolean
+    IsWriter = ThisComponent.supportsService("com.sun.star.text.TextDocument")
+    LPDialog.GetControl("figxpos").Enable = Not IsWriter
+    LPDialog.GetControl("figypos").Enable = Not IsWriter
+    LPDialog.GetControl("reset_position").Enable = Not IsWriter
 	'Msgbox CurrentHistoryNum
 	LPDialog.GetControl("history_position").setText(CurrentHistoryNum)
 	LPDialog.GetControl("max_history").setText("/" &amp; LibreplotConfig.Item("num_history"))
@@ -152,7 +220,7 @@ End Sub
 Sub SetImageModeDefaults()
     LPDialog.GetControl("pycode").setText(LibreplotConfig.Item("default_image")  )
     LPDialog.GetControl("filetype").setText("png")
-    LPDialog.GetControl("save_command").setText("fig.savefig(OUTPUT, dpi=100, bbox_inches='tight', transparent=True)")
+    LPDialog.GetControl("save_command").setText("fig.savefig(OUTPUT, dpi=DPI, bbox_inches='tight', transparent=True)")
     LPDialog.GetControl("history_position").setText(0)
 
 End Sub
@@ -161,7 +229,7 @@ End Sub
 Sub SetCustomModeDefaults()
     LPDialog.GetControl("pycode").setText(LibreplotConfig.Item("custom_code")  )
     LPDialog.GetControl("filetype").setText("png")
-    LPDialog.GetControl("save_command").setText("fig.savefig(OUTPUT, dpi=100, bbox_inches='tight', transparent=True)")
+    LPDialog.GetControl("save_command").setText("fig.savefig(OUTPUT, dpi=DPI, bbox_inches='tight', transparent=True)")
     LPDialog.GetControl("history_position").setText(0)
 End Sub
 
@@ -174,8 +242,15 @@ Sub useFixedAspect()
 			LPDialog.GetControl("set_height").State = 1
 			LPDialog.GetControl("set_width").State = 0
 			LPDialog.GetControl("width").Enable = False
-			LPDialog.GetControl("width").setText("Auto")
-		End If
+            LPDialog.GetControl("width").setText("Auto")
+        Else
+            LPDialog.GetControl("height").Enable = True
+            LPDialog.GetControl("width").Enable = True
+            LPDialog.GetControl("height").setText(GraphicConfig.Item("height"))
+            LPDialog.GetControl("width").setText(GraphicConfig.Item("width"))
+            LPDialog.GetControl("set_height").State = 1
+            LPDialog.GetControl("set_width").State = 1
+        End If
 End Sub
 
 
