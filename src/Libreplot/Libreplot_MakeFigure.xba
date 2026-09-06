@@ -233,13 +233,7 @@ Sub SetGraphicAttributes(oShape as Variant)
 		GraphicConfig.ReplaceItem("modified", NOW)
 	Endif
 
-	oShape.Description = GraphicConfig.Item("pycode")        &amp; "§" &amp;_
-	                       GraphicConfig.Item("type")          &amp; "§" &amp;_
-	                       GraphicConfig.Item("dpi")           &amp; "§" &amp;_
-	                       GraphicConfig.Item("pyexec")        &amp; "§" &amp;_
-	                       GraphicConfig.Item("save_command")  &amp; "§" &amp;_
-	                       GraphicConfig.Item("created")       &amp; "§" &amp;_
-	                       GraphicConfig.Item("modified")
+	oShape.Description = EncodeGraphicMetadata()
 End Sub
 
 

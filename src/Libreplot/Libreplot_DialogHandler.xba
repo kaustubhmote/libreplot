@@ -31,7 +31,10 @@ Sub StartDialog()
 
 	If SelType = "Libreplot Graphic" Then 'you must be editing a previously generated image
 		GraphicConfig.ReplaceItem("edit_mode", True)
-		EditGraphicConfig(oGraphic)
+        If Not EditGraphicConfig(oGraphic) Then
+            MsgBox "This figure has invalid or unsupported LibrePlot metadata. The figure has not been changed."
+            Exit Sub
+        End If
 	End If
 
 	CurrentHistoryNum = 0

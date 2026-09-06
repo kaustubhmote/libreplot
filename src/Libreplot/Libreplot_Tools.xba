@@ -89,10 +89,13 @@ Sub CreateGraphicConfig
 End Sub
 
 
-Sub EditGraphicConfig(Graphic As Variant)
+Function EditGraphicConfig(Graphic As Variant) As Boolean
+    On Error GoTo InvalidMetadata
 
 	Dim description as Variant
-	description = SPLIT(Graphic.Description, "§")
+	description = DecodeGraphicMetadata(Graphic.Description)
+    If IsEmpty(description) Then Exit Function
+    If Graphic.Size.Height &lt;= 0 Or Graphic.Size.Width &lt;= 0 Then Exit Function
 
 	GraphicConfig.ReplaceItem("pycode", description(0))
 	GraphicConfig.ReplaceItem("type", description(1))
@@ -115,7 +118,62 @@ Sub EditGraphicConfig(Graphic As Variant)
 	GraphicConfig.ReplaceItem("aspect", GraphicConfig.Item("width") / GraphicConfig.Item("height"))
 	PathConfig.ReplaceItem("output", PathConfig.Item("tmp") &amp; "output." &amp; GraphicConfig.Item("type"))
 
-End Sub
+    EditGraphicConfig = True
+    Exit Function
+InvalidMetadata:
+    EditGraphicConfig = False
+End Function
+
+
+Function EncodeGraphicMetadata() As String
+    Dim Values As Variant, Value As Variant, Content As String
+    Values = Array(CStr(GraphicConfig.Item("pycode")), CStr(GraphicConfig.Item("type")), _
+        CStr(GraphicConfig.Item("dpi")), CStr(GraphicConfig.Item("pyexec")), _
+        CStr(GraphicConfig.Item("save_command")), CStr(GraphicConfig.Item("created")), _
+        CStr(GraphicConfig.Item("modified")))
+    Content = "LibrePlot:1" &amp; Chr(10)
+    For Each Value In Values
+        Content = Content &amp; CStr(Len(Value)) &amp; ":" &amp; Value
+    Next Value
+    EncodeGraphicMetadata = Content
+End Function
+
+
+Function DecodeGraphicMetadata(ByVal Content As String) As Variant
+    On Error GoTo InvalidMetadata
+    Dim Values As Variant, Index As Integer, Offset As Long, Separator As Long
+    Dim SizeText As String, FieldSize As Long, Digit As Integer
+    If Left(Content, 10) = "LibrePlot:" Then
+        If Left(Content, 12) &lt;&gt; "LibrePlot:1" &amp; Chr(10) Then GoTo InvalidMetadata
+        Values = Array("", "", "", "", "", "", "")
+        Offset = 13
+        For Index = 0 To 6
+            Separator = InStr(Offset, Content, ":")
+            If Separator &lt;= Offset Then GoTo InvalidMetadata
+            SizeText = Mid(Content, Offset, Separator - Offset)
+            For Digit = 1 To Len(SizeText)
+                If Mid(SizeText, Digit, 1) &lt; "0" Or Mid(SizeText, Digit, 1) &gt; "9" Then GoTo InvalidMetadata
+            Next Digit
+            FieldSize = CLng(SizeText)
+            If FieldSize &gt; Len(Content) - Separator Then GoTo InvalidMetadata
+            Values(Index) = Mid(Content, Separator + 1, FieldSize)
+            Offset = Separator + 1 + FieldSize
+        Next Index
+        If Offset &lt;&gt; Len(Content) + 1 Then GoTo InvalidMetadata
+    Else
+        'Read legacy figures, but write only the versioned format on the next edit.
+        Values = Split(Content, "§")
+    End If
+    If LBound(Values) &lt;&gt; 0 Or UBound(Values) &lt;&gt; 6 Then GoTo InvalidMetadata
+    If Values(1) &lt;&gt; "png" And Values(1) &lt;&gt; "svg" And Values(1) &lt;&gt; "gif" Then GoTo InvalidMetadata
+    If Not IsNumeric(Values(2)) Then GoTo InvalidMetadata
+    If CDbl(Values(2)) &lt;= 0 Then GoTo InvalidMetadata
+    DecodeGraphicMetadata = Values
+    Exit Function
+InvalidMetadata:
+    DecodeGraphicMetadata = Empty
+End Function
+
 
 Function CreatePath(fpath as String, ftype as String) as String
 

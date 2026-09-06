@@ -49,6 +49,35 @@ Failure:
 End Sub
 
 
+Sub TestMetadata(Existing As Variant)
+    Dim Original As String, Values As Variant, Legacy As String, Before As String
+    Original = Existing.Description
+    Before = GraphicConfig.Item("pycode")
+    Values = DecodeGraphicMetadata(Original)
+    Check(IsArray(Values), "New metadata did not decode")
+    Check(Values(0) = Before, "Metadata changed source characters")
+    Check(IsEmpty(DecodeGraphicMetadata("truncated§png")), "Truncated legacy metadata was accepted")
+    Check(IsEmpty(DecodeGraphicMetadata("LibrePlot:1" &amp; Chr(10))), "Missing metadata fields were accepted")
+    TestStage = "metadata:malformed-lengths"
+    WriteResult("running", "")
+    Check(IsEmpty(DecodeGraphicMetadata("LibrePlot:1" &amp; Chr(10) &amp; "999:short")), "Truncated field was accepted")
+    Check(IsEmpty(DecodeGraphicMetadata(Replace(Original, "LibrePlot:1", "LibrePlot:99"))), "Unsupported metadata version was accepted")
+    Check(IsEmpty(DecodeGraphicMetadata(Original &amp; "trailing")), "Trailing metadata was accepted")
+    Check(IsEmpty(DecodeGraphicMetadata("LibrePlot:1" &amp; Chr(10) &amp; "-1:x")), "Negative length was accepted")
+    TestStage = "metadata:legacy"
+    WriteResult("running", "")
+    Legacy = "print('legacy')§png§100§" &amp; ExpectedPython &amp; "§pass§created§modified"
+    Existing.Description = Legacy
+    Check(EditGraphicConfig(Existing), "Legacy figure could not be restored")
+    Check(GraphicConfig.Item("pycode") = "print('legacy')", "Legacy source was not restored")
+    Existing.Description = "truncated"
+    Check(Not EditGraphicConfig(Existing), "Invalid metadata was accepted by the editor")
+    Check(GraphicConfig.Item("pycode") = "print('legacy')", "Invalid metadata partially changed configuration")
+    Existing.Description = Original
+    Check(EditGraphicConfig(Existing), "Could not restore the test figure")
+End Sub
+
+
 Sub TestPathConversion()
     Dim NativePath As String
     NativePath = "/tmp/LibrePlot space ' quote ü/file.py"
@@ -91,9 +120,13 @@ Sub TestWriterEditing()
     TestStage = "writer:restore-metadata"
     CreateGraphicConfig()
     oGraphic = oWriterGraphic
-    EditGraphicConfig(oGraphic)
+    Check(EditGraphicConfig(oGraphic), "Could not restore graphic metadata")
     Check(InStr(GraphicConfig.Item("pycode"), "LIBREPLOT INITIAL") &gt; 0, "Writer did not restore the initial plot code")
     Check(GraphicConfig.Item("pyexec") = ExpectedPython, "Writer did not restore the configured Python executable")
+    Check(GraphicConfig.Item("pycode") = InitialPlotCode(), "Unicode source did not round-trip through the document")
+    TestStage = "metadata:roundtrip"
+    WriteResult("running", "")
+    TestMetadata(oGraphic)
 
     TestFailedRenders(oDocument, oGraphic)
     ConfigureEditedPlot()
@@ -160,7 +193,7 @@ Sub TestImpressEditing()
     TestStage = "impress:restore-metadata"
     CreateGraphicConfig()
     oGraphic = oImpressGraphic
-    EditGraphicConfig(oGraphic)
+    Check(EditGraphicConfig(oGraphic), "Could not restore graphic metadata")
     Check(InStr(GraphicConfig.Item("pycode"), "LIBREPLOT INITIAL") &gt; 0, "Impress did not restore the initial plot code")
     Check(GraphicConfig.Item("pyexec") = ExpectedPython, "Impress did not restore the configured Python executable")
     Check(GraphicConfig.Item("xpos") = 1800, "Impress did not restore the initial X position")
@@ -279,7 +312,8 @@ Function InitialPlotCode() As String
         "ax.plot([0, 1, 2, 3], [0, 3, 1, 4], color='#d62728', linewidth=6, marker='o', markersize=14)" &amp; Chr(10) &amp; _
         "ax.set_title('LIBREPLOT INITIAL', fontsize=20)" &amp; Chr(10) &amp; _
         "ax.set_facecolor('#fff4d6')" &amp; Chr(10) &amp; _
-        "ax.grid(True, linewidth=2)"
+        "ax.grid(True, linewidth=2)" &amp; Chr(10) &amp; _
+        "# Metadata round-trip: § café ' quote " &amp; Chr(34) &amp; Chr(92)
 End Function
 
 

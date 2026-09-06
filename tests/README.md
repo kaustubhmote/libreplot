@@ -67,3 +67,8 @@ The integration profile path contains spaces, an apostrophe, and a Unicode
 character. Both render stages therefore exercise URL decoding, Python string
 escaping, and process argument quoting. Basic assertions also cover native paths
 and Windows-style backslashes in generated Python literals.
+
+Metadata checks cover source containing `§`, quotes, backslashes, and Unicode
+through a document save/reopen cycle. They also cover legacy descriptions,
+invalid lengths, unsupported versions, and truncated metadata without changing
+the active configuration.

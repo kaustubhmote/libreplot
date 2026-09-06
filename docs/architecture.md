@@ -37,3 +37,11 @@ compile. It requires a nonempty output file and limits the child process to
 120 seconds. LibreOffice checks that the file is a readable graphic before
 inserting it. The script, status, and process log remain in the render directory
 for troubleshooting.
+
+Graphic descriptions start with `LibrePlot:1` and a newline, followed by seven
+length-prefixed strings: source, format, DPI, interpreter, save command, creation
+time, and modification time. Each field is its decimal length, a colon, and the
+exact string. Lengths use LibreOffice Basic's `Len` units. Fields can contain
+colons, newlines, and `§` without escaping. The reader validates all lengths,
+the version, output format, and positive DPI before updating the configuration.
+Existing seven-field `§` descriptions remain readable and migrate on regeneration.
