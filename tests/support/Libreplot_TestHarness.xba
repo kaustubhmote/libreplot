@@ -31,6 +31,7 @@ Sub Run(Optional Visible As Boolean)
     ImpressDocumentPath = PathConfig.Item("tmp") &amp; "impress-test.odp"
     InitialOutputPath = PathConfig.Item("tmp") &amp; "initial-output.png"
 
+    TestPathConversion()
     TestWriterEditing()
     TestImpressEditing()
 
@@ -45,6 +46,15 @@ Failure:
             WriteResult("fail", CStr(Err) &amp; ": " &amp; Error$)
         End If
     End If
+End Sub
+
+
+Sub TestPathConversion()
+    Dim NativePath As String
+    NativePath = "/tmp/LibrePlot space ' quote ü/file.py"
+    Check(NormalizeURL(ConvertToURL(NativePath)) = NativePath, "File URL did not round-trip")
+    Check(NormalizeURL(NativePath) = NativePath, "Native path was changed")
+    Check(PythonStringLiteral("C:" &amp; Chr(92) &amp; "test") = Chr(34) &amp; "C:" &amp; Chr(92) &amp; Chr(92) &amp; "test" &amp; Chr(34), "Python backslash was not escaped")
 End Sub
 
 

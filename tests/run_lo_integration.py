@@ -498,7 +498,7 @@ def run_integration(
     work = Path(tempfile.mkdtemp(prefix="libreplot-lo-"))
     try:
         extraction = work / "appimage"
-        profile = work / "profile"
+        profile = work / "profile with spaces ' and ü"
         oxt_directory = work / "oxt"
         logs = work / "logs"
         extraction.mkdir()

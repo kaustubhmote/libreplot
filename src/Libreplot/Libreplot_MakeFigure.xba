@@ -62,9 +62,9 @@ Function GenPythonCode(ByVal Code As String) As String
 	'Use the configured interpreter's native sys.path. Python initializes virtual
 	'environments, conda environments, and .pth files before this script runs.
 	SitePackagesPaths = "    import matplotlib" &amp; chr(10) &amp;_
-	                   "    matplotlib.rc_file('" &amp; MatplotlibrcPath &amp; "')" &amp; chr(10)
+	                   "    matplotlib.rc_file(" &amp; PythonStringLiteral(MatplotlibrcPath) &amp; ")" &amp; chr(10)
 
-    SitePackagesPaths = SitePackagesPaths &amp; "    OUTPUT = '" &amp;  NormalizeURL(PathConfig.Item("output")) &amp; "'" &amp; chr(10)
+    SitePackagesPaths = SitePackagesPaths &amp; "    OUTPUT = " &amp; PythonStringLiteral(NormalizeURL(PathConfig.Item("output"))) &amp; chr(10)
 
 	'Combine all code fragments
 	MainFunction = "def main():" &amp; chr(10) &amp; SitePackagesPaths &amp; SpacedCode &amp; chr(10) &amp; chr(10)
@@ -108,10 +108,10 @@ Function RenderConfiguredFigure() As String
     Packages = GetDefaultContext()
     Packages = Packages.getByName("/singletons/com.sun.star.deployment.PackageInformationProvider")
     Runner = Packages.getPackageLocation("vnd.basicaddonbuilder.libreplot") &amp; "/python/render.py"
-    PythonArguments = "-E -s " &amp; Chr(34) &amp; ConvertFromURL(Runner) &amp; Chr(34) &amp; " " &amp; _
-        Chr(34) &amp; NormalizeURL(PathConfig.Item("pythonfile")) &amp; Chr(34) &amp; " " &amp; _
-        Chr(34) &amp; NormalizeURL(PathConfig.Item("status")) &amp; Chr(34) &amp; " " &amp; _
-        Chr(34) &amp; NormalizeURL(PathConfig.Item("output")) &amp; Chr(34)
+    PythonArguments = "-E -s " &amp; QuoteProcessArgument(ConvertFromURL(Runner)) &amp; " " &amp; _
+        QuoteProcessArgument(NormalizeURL(PathConfig.Item("pythonfile"))) &amp; " " &amp; _
+        QuoteProcessArgument(NormalizeURL(PathConfig.Item("status"))) &amp; " " &amp; _
+        QuoteProcessArgument(NormalizeURL(PathConfig.Item("output")))
     Shell(GraphicConfig.Item("pyexec"), 2, PythonArguments, True)
     Status = ReadFileContent(PathConfig.Item("status"))
     If Status = "SUCCESS" Then
@@ -250,7 +250,7 @@ Sub OpenExternalEditor()
     MakeFiles()
     'MsgBox NormalizeURL(PathConfig.Item("pythonfile"))
 
-    Shell(LibreplotConfig.Item("editor"), 0,  NormalizeURL(PathConfig.Item("pythonfile")), TRUE)
+    Shell(LibreplotConfig.Item("editor"), 0, QuoteProcessArgument(NormalizeURL(PathConfig.Item("pythonfile"))), True)
 
 End Sub
 

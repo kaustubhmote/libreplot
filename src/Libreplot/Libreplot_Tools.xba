@@ -298,7 +298,28 @@ End Sub
 
 
 Function NormalizeURL(filepath As String)
-	NormalizeURL =  Right(filepath, Len(filepath)-7)
+	If LCase(Left(filepath, 5)) = "file:" Then
+        NormalizeURL = ConvertFromURL(filepath)
+    Else
+        NormalizeURL = filepath
+    End If
+End Function
+
+
+Function PythonStringLiteral(ByVal Value As String) As String
+    Dim Slash As String
+    Slash = Chr(92)
+    Value = Replace(Value, Slash, Slash &amp; Slash)
+    Value = Replace(Value, Chr(34), Slash &amp; Chr(34))
+    Value = Replace(Value, Chr(13), Slash &amp; "r")
+    Value = Replace(Value, Chr(10), Slash &amp; "n")
+    Value = Replace(Value, Chr(9), Slash &amp; "t")
+    PythonStringLiteral = Chr(34) &amp; Value &amp; Chr(34)
+End Function
+
+
+Function QuoteProcessArgument(ByVal Value As String) As String
+    QuoteProcessArgument = Chr(34) &amp; Replace(Value, Chr(34), Chr(92) &amp; Chr(34)) &amp; Chr(34)
 End Function
 
 
